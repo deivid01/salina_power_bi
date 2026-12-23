@@ -151,7 +151,7 @@ export function TurnoverView({
                   <Metric
                     label="CMV"
                     value={brl(network.cogs)}
-                    help="Quantidade vendida × custo médio, no PDV e no balcão. Transferências entre lojas não são vendas."
+                    help="Quantidade vendida × custo médio, no PDV, no balcão e nas notas fiscais de cliente. Transferências entre lojas não são vendas."
                   />
                 </dl>
                 <NegativeStockNotice data={network} days={data.period.days} />

@@ -199,7 +199,7 @@ export function VerticalView({
                   lead
                   label="Vendas"
                   value={brl(data.total)}
-                  help="Vendas do PDV e do balcão, já sem cupons cancelados e sem a seção de brindes. É o total usado como 100%."
+                  help="Vendas do PDV, do balcão e das notas fiscais de cliente, já sem cupons cancelados e sem a seção de brindes. É o total usado como 100%."
                   detail={
                     data.shareOfAll && `${pct(data.shareOfAll)} das vendas de todas as seções`
                   }

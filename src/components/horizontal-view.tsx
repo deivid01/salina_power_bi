@@ -31,7 +31,7 @@ import { PanelTitle } from './ui/panel-title';
 type Reading = Serialized<Awaited<ReturnType<typeof horizontalReport>>>;
 type Row = Reading['indicators'][number];
 const definitions: Record<HorizontalKey, string> = {
-  sales: 'Vendas do PDV e do balcão, sem a seção de brindes.',
+  sales: 'Vendas do PDV, do balcão e das notas fiscais de cliente, sem a seção de brindes.',
   purchases: 'Títulos de mercadorias pela entrada da nota, menos devoluções a fornecedores.',
   cogs: 'Quantidade vendida × custo médio, nas seções de mercadorias e matéria-prima.',
   profit: 'Vendas − custo de reposição, o mesmo critério do painel de vendas.',

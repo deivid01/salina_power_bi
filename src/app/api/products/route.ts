@@ -93,7 +93,7 @@ export async function GET(request: Request) {
       costSource:
         'TAB_PRODUTO_LOJA.VAL_CUSTO_REP; valor de reposição cadastrado. Confirme sua base unitária antes de usar. Não é CMV nem cotação de fornecedor.',
       velocitySource:
-        'TAB_PRODUTO_PDV.QTD_TOTAL_PRODUTO; tipo 0 não cancelado, últimos 30 dias encerrados',
+        'TAB_PRODUTO_PDV.QTD_TOTAL_PRODUTO; PDV, balcão e N.F. de cliente não cancelados, últimos 30 dias encerrados',
     });
   } catch (e) {
     return fail(e);

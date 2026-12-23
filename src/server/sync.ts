@@ -5,6 +5,7 @@ import { ApiError } from './errors';
 import { periodInput } from '@/domain/validation';
 import { z } from 'zod';
 import { databaseUrl } from './config';
+import { salesExitTypes } from '@/domain/financial';
 import { lossSourceVersion } from '@/domain/losses';
 import { daysBetween } from '@/domain/sales-targets';
 import { isMonthly, monthsBetween } from '@/domain/finance';
@@ -214,8 +215,7 @@ export async function synchronize(
             commercialSales: row.COMMERCIAL_SALES,
             replacementCost: row.REPLACEMENT_COST,
             itemRows: row.ITEM_ROWS,
-            source:
-              'INTERSOLID.TAB_PRODUTO_PDV.VAL_TOTAL_PRODUTO; TIPO_SAIDA=0; FLG_CUPOM_CANCELADO=N',
+            source: `INTERSOLID.TAB_PRODUTO_PDV.VAL_TOTAL_PRODUTO; TIPO_SAIDA ${salesExitTypes.join(',')} (sales: somente 0); FLG_CUPOM_CANCELADO=N`,
             quality: 'provisional',
             sourceVersion: SOURCE_VERSION,
             syncedAt: extractedAt,

@@ -102,6 +102,8 @@ test('referência oficial vira sugestão mediante confirmação e preserva meta'
 }, info) => {
   await authenticate(context);
   await visit(page, 'referencias');
+  // As revisões se acumulam no banco de QA e podem tirar a original da primeira página.
+  await page.getByLabel('Pesquisar indicador ou assunto').fill('perdas operacionais médias');
   const article = page.locator('.reference-entry').filter({
     has: page.getByRole('heading', { name: 'ABRAS · Perdas operacionais médias', exact: true }),
   });

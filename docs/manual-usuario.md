@@ -24,7 +24,7 @@ Cada pessoa altera a própria senha; a operação registra autor e horário na a
 
 Os quatro ícones acima de cada gráfico trocam entre linha, barras verticais, barras horizontais e pizza. O tipo que não serve para aqueles dados fica apagado; clique nele para ver o motivo. A pizza, por exemplo, só aparece quando as partes somam um total e não há valor negativo ou ausente. Fatias pequenas são reunidas em **Demais**. A escolha vale até recarregar a página.
 
-Os ícones junto aos indicadores explicam a apuração comercial do relatório ABC de Vendas do Solidus. Vendas incluem PDV e balcão, com cupons ativos e arredondamento a centavos por item, excluindo a seção Brindes p/ Sorteio. O lucro bruto usa custo de reposição. Markup mostra o lucro bruto para cada R$ 100 de custo. Markdown mostra o lucro bruto para cada R$ 100 em vendas e equivale à margem bruta comercial do Solidus. Os critérios de receita líquida, CMV contábil e resultado financeiro ficam em **Apuração e critérios financeiros**, na aba **Vendas, margens e rentabilidades**.
+Os ícones junto aos indicadores explicam a apuração comercial do relatório ABC de Vendas do Solidus. Vendas incluem PDV, balcão e N.F. de cliente (também as notas emitidas no caixa), sem cupons cancelados, com arredondamento a centavos por item, excluindo a seção Brindes p/ Sorteio. O lucro bruto usa custo de reposição. Markup mostra o lucro bruto para cada R$ 100 de custo. Markdown mostra o lucro bruto para cada R$ 100 em vendas e equivale à margem bruta comercial do Solidus. Os critérios de receita líquida, CMV contábil e resultado financeiro ficam em **Apuração e critérios financeiros**, na aba **Vendas, margens e rentabilidades**.
 
 ## Despesas e rateio
 

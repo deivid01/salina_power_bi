@@ -460,8 +460,9 @@ function CycleCriteria({ data, network }: { data: Reading; network: Values }) {
           {brl(network.negativeStock)}.
         </li>
         <li>
-          CMV: quantidade vendida × custo médio no PDV e no balcão. Vendas de{' '}
-          {brl(network.salesWithoutCost)} estavam sem custo médio no ERP e entram com custo zero.
+          CMV: quantidade vendida × custo médio no PDV, no balcão e nas notas fiscais de cliente.
+          Vendas de {brl(network.salesWithoutCost)} estavam sem custo médio no ERP e entram com
+          custo zero.
         </li>
         <li>
           Compras: títulos de mercadorias pela data de entrada da nota, menos {brl(network.returns)}{' '}

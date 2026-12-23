@@ -39,7 +39,7 @@ const kpis = [
   [
     'sales',
     'Vendas',
-    'Soma do valor de cada item arredondado a centavos (VAL_TOTAL_PRODUTO) nas vendas de PDV e balcão, com cupons ativos. A seção Brindes p/ Sorteio fica fora da apuração.',
+    'Soma do valor de cada item arredondado a centavos (VAL_TOTAL_PRODUTO) nas vendas de PDV, balcão e N.F. de cliente, sem cupons cancelados. A seção Brindes p/ Sorteio fica fora da apuração.',
   ],
   [
     'replacementCost',
@@ -197,8 +197,8 @@ export function SalesView({
           <section className="panel report-trend">
             <div className="panel-heading">
               <PanelTitle title={accumulated ? 'Vendas acumuladas' : 'Vendas diárias'}>
-                Vendas do PDV e do balcão em cada dia do período, sem cupons cancelados e sem a
-                seção de brindes. O último dia pode estar em andamento.
+                Vendas do PDV, do balcão e das notas fiscais de cliente em cada dia do período, sem
+                cupons cancelados e sem a seção de brindes. O último dia pode estar em andamento.
               </PanelTitle>
               <ChartMode accumulated={accumulated} setAccumulated={setAccumulated} />
             </div>

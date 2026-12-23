@@ -1,4 +1,5 @@
 import { merchandiseSections } from '@/domain/finance';
+import { salesExitTypes } from '@/domain/financial';
 
 const decimalMask = "'FM999999999999999999990D999999999999','NLS_NUMERIC_CHARACTERS=''.,'''";
 export const oracleNumber = (column: string) => `TO_CHAR(CAST(${column} AS NUMBER),${decimalMask})`;
@@ -15,7 +16,7 @@ const onLastDay = (expression: (day: string) => string) =>
 const merchandise = `NVL(P.COD_SECAO,M.COD_SECAO) IN (${merchandiseSections.join(',')})`;
 const month = `M.COD_LOJA=:storeId AND M.DTA_MES_ANO=TO_DATE(:fromDate,'YYYY-MM-DD')`;
 const pdvRange = `V.COD_LOJA=:storeId AND V.DTA_SAIDA>=TO_DATE(:fromDate,'YYYY-MM-DD')
-  AND V.DTA_SAIDA<TO_DATE(:toDate,'YYYY-MM-DD')+1 AND V.FLG_CUPOM_CANCELADO='N' AND V.TIPO_SAIDA IN (0,4)`;
+  AND V.DTA_SAIDA<TO_DATE(:toDate,'YYYY-MM-DD')+1 AND V.FLG_CUPOM_CANCELADO='N' AND V.TIPO_SAIDA IN (${salesExitTypes.join(',')})`;
 
 /* O detalhamento do título regrava DTA_ENTRADA com a data da operação; a entrada da NF é a data em
    que a obrigação nasceu. Previsões são pedidos sem nota e não representam obrigação. */

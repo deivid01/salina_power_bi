@@ -101,6 +101,8 @@ switched=1
 activate "$target"
 ready
 if worker_enabled; then
+  # Zera o contador de reinícios, que sobrevive ao restart, para medir só esta versão.
+  systemctl reset-failed salina-bi-worker
   systemctl restart salina-bi-worker
   sleep 8
   systemctl is-active --quiet salina-bi-worker

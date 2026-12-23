@@ -1,6 +1,9 @@
 import Decimal from 'decimal.js';
 Decimal.set({ precision: 40, rounding: Decimal.ROUND_HALF_UP });
 export const salesGiveawaySection = 200;
+/* Tipos de saída que o ABC de Vendas do Solidus soma: 0 é PDV, 4 é Venda Balcão e 5 é N.F. de
+   Cliente, que inclui a NF-e emitida no caixa. Transferências entre lojas ficam fora. */
+export const salesExitTypes = [0, 4, 5] as const;
 type Value = Decimal.Value | null | undefined;
 function decimal(v: Value) {
   return v == null ? null : new Decimal(v);

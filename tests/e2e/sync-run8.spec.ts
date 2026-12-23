@@ -17,7 +17,7 @@ test('Outubro de 2025 é consultado automaticamente e as vendas aparecem sem sai
   const where = {
     storeId,
     date: { gte: range.start, lte: range.end },
-    commercialVersion: 'solidus-abc-pdv-balcao-v1',
+    commercialVersion: 'solidus-abc-pdv-balcao-nf-v2',
   };
   const cached = await db.syncCoverage.count({ where });
   const start = Date.now();

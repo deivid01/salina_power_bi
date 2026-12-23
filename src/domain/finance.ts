@@ -179,14 +179,14 @@ export type MonthlyDataset = (typeof monthlyDatasets)[number];
 export const isMonthly = (dataset: string): dataset is MonthlyDataset =>
   (monthlyDatasets as readonly string[]).includes(dataset);
 export const monthlySourceVersions: Record<MonthlyDataset, string> = {
-  inventory: 'solidus-produto-mensal-v1',
+  inventory: 'solidus-produto-mensal-v2',
   finance: 'solidus-fluxo-nf-v1',
   accounting: 'solidus-saldo-contabil-v1',
 };
 // Vendas por dia e produto, gravadas na mesma transação do estoque do mês.
 export const productDailyCoverage = {
   dataset: 'productDaily',
-  sourceVersion: 'solidus-abc-produto-dia-v1',
+  sourceVersion: 'solidus-abc-produto-dia-v2',
 } as const;
 // Títulos em aberto no início da janela, anteriores ao primeiro mês extraído.
 export const openingPartition = 'anterior';

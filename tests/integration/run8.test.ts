@@ -17,6 +17,7 @@ const controlFile = 'tests/private/solidus.json';
 const control = existsSync(controlFile)
   ? (JSON.parse(readFileSync(controlFile, 'utf8')) as {
       novemberSales: string[][];
+      novemberCustomerInvoices: string[][];
       store5Losses: [number, string, string, string, string, string][];
     })
   : null;
@@ -144,7 +145,7 @@ test(
     const res = await call('/api/sales?start=2026-11-01&end=2026-11-30');
     assert.equal(res.status, 200);
     const data = await res.json();
-    assert.equal(data.sourceVersion, 'solidus-abc-pdv-balcao-v1');
+    assert.equal(data.sourceVersion, 'solidus-abc-pdv-balcao-nf-v2');
     assert.equal(data.complete, true);
     assert.deepEqual(
       data.stores.map((row: Record<string, string>) =>
@@ -152,7 +153,20 @@ test(
           new Decimal(row[key]).toFixed(2),
         ),
       ),
-      control!.novemberSales,
+      // O relatório de controle foi emitido sem marcar N.F. de Cliente; as notas entram à parte.
+      control!.novemberSales.map(([sales, cost], i) => {
+        const [invoiced, invoicedCost] = control!.novemberCustomerInvoices[i];
+        const total = new Decimal(sales).plus(invoiced);
+        const replacement = new Decimal(cost).plus(invoicedCost);
+        const profit = total.minus(replacement);
+        return [
+          total,
+          replacement,
+          profit,
+          profit.div(replacement).times(100),
+          profit.div(total).times(100),
+        ].map((value) => value.toFixed(2));
+      }),
     );
   },
 );
