@@ -1,0 +1,25 @@
+[Unit]
+Description=Salina BI (web)
+After=network-online.target postgresql.service
+Wants=network-online.target postgresql.service
+
+[Service]
+User=salina-bi
+Group=salina-bi
+WorkingDirectory=/opt/salina-bi/current
+EnvironmentFile=/etc/salina-bi.env
+ExecStart=/usr/bin/node server.js
+Restart=always
+RestartSec=5
+MemoryMax=1G
+UMask=0027
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+# Somente a rede interna alcança o serviço, mesmo que a porta seja exposta por engano no roteador.
+IPAddressDeny=any
+IPAddressAllow=localhost 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16
+
+[Install]
+WantedBy=multi-user.target

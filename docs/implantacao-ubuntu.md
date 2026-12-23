@@ -1,6 +1,42 @@
-# Implantação manual no Ubuntu
+# Implantação no Ubuntu
 
-Nenhuma implantação foi executada. Docker/Compose, cliente Oracle Linux, proxy, certificados e conectividade do Ubuntu ainda precisam de teste no servidor autorizado. O build Windows não deve ser levado como executável Linux, pois existem dependências nativas.
+O servidor usa systemd, sem Docker. A alternativa com Docker/Compose, descrita no fim, não foi testada. O build Windows não deve ser levado como executável Linux, pois existem dependências nativas.
+
+## Como está organizado
+
+| Item                                | Função                                                         |
+| ----------------------------------- | -------------------------------------------------------------- |
+| `/opt/salina-bi/repo`               | checkout de `main`, usado para compilar                        |
+| `/opt/salina-bi/releases/<commit>`  | versões compiladas; ficam a atual e as duas anteriores         |
+| `/opt/salina-bi/current`            | link para a versão no ar                                       |
+| `/opt/salina-bi/oracle`             | Instant Client 19c x64 (Linux)                                 |
+| `/etc/salina-bi.env`                | configuração e segredos, legível somente pelo root             |
+| `/var/backups/salina-bi`            | backups feitos antes de cada migration; ficam os cinco últimos |
+| `salina-bi-web`, `salina-bi-worker` | painel e leitura do ERP, com o usuário `salina-bi`             |
+| `salina-bi-deploy.timer`            | procura commit novo em `main` a cada minuto                    |
+
+O PostgreSQL é o do servidor, com banco `salina_bi` e papel `salina_bi_app` exclusivos. Os arquivos das unidades e do script estão em `infra/ubuntu`.
+
+## Atualização automática
+
+A cada commit novo em `main`, `salina-bi-deploy` instala as dependências, executa os testes unitários e compila em separado. Se houver migration pendente, para o worker, faz backup e aplica. Depois troca o link, reinicia o painel e espera `/api/ready`. Se algo falhar, a versão anterior continua no ar ou volta. O mesmo commit é tentado três vezes seguidas e, depois, uma vez por hora; um commit novo zera a contagem.
+
+A volta automática troca o código, não o banco. Por isso, toda migration precisa funcionar também com a versão anterior. Quem consegue enviar para `main` consegue publicar no servidor: proteja a conta do GitHub com verificação em duas etapas.
+
+O script instalado em `/usr/local/sbin` e as unidades não se atualizam sozinhos, porque rodam como root. Após mudar `infra/ubuntu`, reinstale os arquivos.
+
+## Operação
+
+- Situação: `systemctl status salina-bi-web salina-bi-worker salina-bi-deploy.timer`
+- Registro da publicação: `journalctl -u salina-bi-deploy -n 100`
+- Tentar de novo um commit que falhou: `sudo salina-bi-deploy --retry`
+- Criar a primeira conta em um banco vazio: `sudo salina-bi-admin`
+- Pausar as atualizações: `sudo systemctl stop salina-bi-deploy.timer`
+- Alterar configuração: editar `/etc/salina-bi.env` e reiniciar `salina-bi-web` e `salina-bi-worker`
+
+O painel aceita conexões somente de redes internas (`IPAddressAllow`). Sem HTTPS, a senha trafega sem criptografia na rede; para HTTPS, configure DNS e certificado, use `infra/nginx.conf.example`, ajuste `APP_URL` e defina `SESSION_SECURE=true`.
+
+# Alternativa com Docker (não testada)
 
 ## Diagnóstico anterior à implantação
 

@@ -1,0 +1,15 @@
+[Unit]
+Description=Publica o último commit do Salina BI
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/salina-bi-deploy
+TimeoutStartSec=30min
+# A compilação cede CPU, disco e memória aos outros sistemas do servidor.
+Nice=15
+CPUWeight=20
+IOSchedulingClass=idle
+MemoryHigh=2200M
+MemoryMax=2700M

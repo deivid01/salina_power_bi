@@ -23,7 +23,8 @@ await build({
   bundle: true,
   platform: 'node',
   format: 'esm',
-  packages: 'external',
+  // Somente o que o standalone já leva em node_modules; o restante é embutido no worker.
+  external: ['oracledb', 'argon2', 'pg', '@prisma/client', '@prisma/adapter-pg'],
   target: 'node24',
 });
 console.log('Worker independente preparado no standalone.');
