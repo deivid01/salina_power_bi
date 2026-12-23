@@ -157,6 +157,7 @@ export function KpiPanel({
             {
               accessorKey: 'value',
               header: 'Meta',
+              meta: { numeric: true },
               cell: ({ row }) =>
                 row.original.unit === 'currency'
                   ? brl(row.original.value)

@@ -20,6 +20,7 @@ import {
   type Measure,
   type Serialized,
 } from './analytics-ui';
+import { CycleTimeline } from './cycle-timeline';
 import { DataTable } from './data-table';
 import {
   ComparisonPanel,
@@ -31,6 +32,8 @@ import {
 import { storeIdsSafe } from './sales-view';
 import { ReportFallback, ReportFallbackInline } from './ui/feedback';
 import { useReport } from './use-report';
+import { Col, Num, ShareCell } from './ui/table';
+import { PanelTitle } from './ui/panel-title';
 
 type Reading = Serialized<Awaited<ReturnType<typeof cycleReport>>>;
 type Values = NonNullable<Reading['network']>;
@@ -150,7 +153,11 @@ export function CycleView({ me, store, dark }: { me: Me; store: string; dark: bo
           {network && (
             <>
               <section className="panel">
-                <h2>Evolução mensal dos prazos</h2>
+                <PanelTitle title="Evolução mensal dos prazos">
+                  Mostra os mesmos prazos dos indicadores acima, calculados mês a mês nos últimos 12
+                  meses. Quando a linha do ciclo financeiro sobe, a empresa passa mais dias entre
+                  pagar o fornecedor e receber do cliente.
+                </PanelTitle>
                 <AnalyticsChart
                   {...evolution}
                   unit="days"
@@ -160,7 +167,10 @@ export function CycleView({ me, store, dark }: { me: Me; store: string; dark: bo
               </section>
               {data.stores.length > 1 && (
                 <section className="panel">
-                  <h2>Prazos por loja</h2>
+                  <PanelTitle title="Prazos por loja">
+                    Aplica as mesmas fórmulas aos valores de cada loja. O consolidado soma os
+                    valores das lojas antes de calcular os prazos, por isso não é a média das lojas.
+                  </PanelTitle>
                   <AnalyticsChart
                     {...byStore}
                     axis="nominal"
@@ -185,11 +195,12 @@ export function CycleView({ me, store, dark }: { me: Me; store: string; dark: bo
           {network && data.period && (
             <>
               <section className="panel">
-                <h2>Prazo contratado e prazo efetivo</h2>
-                <p className="muted">
-                  O contratado vem dos vencimentos dos títulos lançados no período. O efetivo, dos
-                  títulos baixados no período. Os dois são ponderados pelo valor.
-                </p>
+                <PanelTitle title="Prazo contratado e prazo efetivo">
+                  Contratado: dias entre a entrada e o vencimento dos títulos lançados no período.
+                  Efetivo: dias entre a entrada e a baixa dos títulos baixados no período. Os dois
+                  são ponderados pelo valor: um título de R$ 10.000,00 pesa dez vezes mais que um de
+                  R$ 1.000,00.
+                </PanelTitle>
                 <MeasureTable
                   measures={[
                     { name: 'Contratado', unit: 'days', value: (row: string[]) => row[0] },
@@ -229,74 +240,6 @@ export function CycleView({ me, store, dark }: { me: Me; store: string; dark: bo
         </>
       )}
     </div>
-  );
-}
-
-function CycleTimeline({ values }: { values: Values }) {
-  const { stockDays, operating, paymentDays, financial } = values;
-  if (stockDays === null || operating === null || paymentDays === null || financial === null)
-    return null;
-  const [sale, receipt, payment] = [stockDays, operating, paymentDays].map(Number);
-  const end = Math.max(receipt, payment, 1);
-  const bar = (from: number, to: number) => ({
-    marginInlineStart: `${(from / end) * 100}%`,
-    width: `${((to - from) / end) * 100}%`,
-  });
-  const gap = Number(financial);
-  const rows = [
-    { name: 'Mercadoria em estoque', from: 0, to: sale, tone: 'stock', note: 'da compra à venda' },
-    {
-      name: 'Venda a receber',
-      from: sale,
-      to: receipt,
-      tone: 'receipt',
-      note: 'da venda ao recebimento',
-    },
-    {
-      name: 'Prazo do fornecedor',
-      from: 0,
-      to: payment,
-      tone: 'payment',
-      note: 'da compra ao pagamento',
-    },
-    {
-      name: gap < 0 ? 'Folga de caixa' : 'Caixa da empresa',
-      from: Math.min(payment, receipt),
-      to: Math.max(payment, receipt),
-      tone: 'cash',
-      note: gap < 0 ? 'do recebimento ao pagamento' : 'do pagamento ao recebimento',
-    },
-  ];
-  return (
-    <section className="panel cycle-timeline">
-      <h2>Linha do tempo média de uma compra</h2>
-      <ol>
-        {rows.map((row) => (
-          <li key={row.name}>
-            <span className="cycle-name">
-              {row.name}
-              <small>{row.note}</small>
-            </span>
-            <span className="cycle-track">
-              <span className={`cycle-bar cycle-${row.tone}`} style={bar(row.from, row.to)} />
-            </span>
-            <span className="cycle-days">
-              {dayValue(String(row.to - row.from))}
-              <small>
-                dia {Math.round(row.from)} ao dia {Math.round(row.to)}
-              </small>
-            </span>
-          </li>
-        ))}
-      </ol>
-      <p>
-        {gap > 0
-          ? `Em média, a empresa paga o fornecedor ${dayValue(financial)} antes de receber do cliente e financia esse intervalo com recursos próprios ou de terceiros.`
-          : gap < 0
-            ? `Em média, a empresa recebe do cliente ${dayValue(String(-gap))} antes de pagar o fornecedor. O ciclo negativo indica que o prazo do fornecedor cobre todo o ciclo operacional.`
-            : 'Em média, o pagamento ao fornecedor e o recebimento do cliente acontecem no mesmo dia.'}
-      </p>
-    </section>
   );
 }
 
@@ -381,29 +324,33 @@ function CyclePeriodComparison({ store, dark }: { store: string; dark: boolean }
 function MethodTable({ rows }: { rows: Reading['methods'] }) {
   return (
     <section className="panel">
-      <h2>Vendas a prazo por forma de recebimento</h2>
+      <PanelTitle title="Vendas a prazo por forma de recebimento">
+        Mostra como as vendas que não foram em dinheiro serão recebidas. Participação = vendas da
+        forma ÷ total das vendas a prazo. Saldo médio é quanto ficou a receber, em média, por dia.
+        Contratado são os dias até o vencimento e efetivo, os dias até a baixa. Boleto de cliente
+        cobra convênios já vendidos e por isso não repete a venda.
+      </PanelTitle>
       <div className="table-wrap">
         <table className="report-table">
           <thead>
             <tr>
-              {['Forma', 'Vendas', 'Participação', 'Saldo médio', 'Contratado', 'Efetivo'].map(
-                (label) => (
-                  <th key={label} scope="col">
-                    {label}
-                  </th>
-                ),
-              )}
+              <Col text>Forma</Col>
+              <Col unit="currency">Vendas</Col>
+              <Col>Participação</Col>
+              <Col unit="currency">Saldo médio</Col>
+              <Col unit="days">Contratado</Col>
+              <Col unit="days">Efetivo</Col>
             </tr>
           </thead>
           <tbody>
             {rows.map((row) => (
               <tr key={row.method}>
                 <th scope="row">{row.method}</th>
-                <td>{brl(row.sales)}</td>
-                <td>{pct(row.share)}</td>
-                <td>{brl(row.balance)}</td>
-                <td>{dayValue(row.contract)}</td>
-                <td>{dayValue(row.actual)}</td>
+                <Num>{brl(row.sales)}</Num>
+                <ShareCell share={row.share}>{pct(row.share)}</ShareCell>
+                <Num>{brl(row.balance)}</Num>
+                <Num>{dayValue(row.contract)}</Num>
+                <Num>{dayValue(row.actual)}</Num>
               </tr>
             ))}
           </tbody>
@@ -426,7 +373,12 @@ function SupplierTable({ rows }: { rows: Reading['suppliers'] }) {
   return (
     <section className="panel analytics-table">
       <div className="panel-heading">
-        <h2>Prazos por fornecedor</h2>
+        <PanelTitle title="Prazos por fornecedor">
+          Compras são os títulos de mercadorias do fornecedor lançados no período. Participação =
+          compras do fornecedor ÷ compras de todos. Saldo médio é quanto ficou a pagar, em média,
+          por dia. Contratado são os dias até o vencimento, efetivo, os dias até o pagamento, e a
+          última coluna, quantos dias o pagamento passou do vencimento.
+        </PanelTitle>
         <label className="table-search">
           Buscar fornecedor
           <input
@@ -441,28 +393,36 @@ function SupplierTable({ rows }: { rows: Reading['suppliers'] }) {
       <DataTable
         rows={visible}
         columns={[
-          { accessorKey: 'name', header: 'Fornecedor' },
+          {
+            accessorKey: 'name',
+            header: 'Fornecedor',
+            cell: ({ row }) => <span className="supplier-name">{row.original.name}</span>,
+          },
           {
             id: 'purchases',
             header: 'Compras',
+            meta: { unit: 'currency' },
             accessorFn: (row) => number(row.purchases),
             cell: ({ row }) => brl(row.original.purchases),
           },
           {
             id: 'share',
             header: 'Participação',
+            meta: { numeric: true },
             accessorFn: (row) => number(row.share),
             cell: ({ row }) => pct(row.original.share),
           },
           {
             id: 'balance',
             header: 'Saldo médio',
+            meta: { unit: 'currency' },
             accessorFn: (row) => number(row.balance),
             cell: ({ row }) => brl(row.original.balance),
           },
           {
             id: 'contract',
             header: 'Contratado',
+            meta: { unit: 'days' },
             accessorFn: (row) => number(row.contract),
             sortUndefined: 'last',
             cell: ({ row }) => dayValue(row.original.contract),
@@ -470,6 +430,7 @@ function SupplierTable({ rows }: { rows: Reading['suppliers'] }) {
           {
             id: 'actual',
             header: 'Efetivo',
+            meta: { unit: 'days' },
             accessorFn: (row) => number(row.actual),
             sortUndefined: 'last',
             cell: ({ row }) => dayValue(row.original.actual),
@@ -477,6 +438,7 @@ function SupplierTable({ rows }: { rows: Reading['suppliers'] }) {
           {
             id: 'delay',
             header: 'Baixa após o vencimento',
+            meta: { unit: 'days' },
             accessorFn: (row) => number(row.delay),
             sortUndefined: 'last',
             cell: ({ row }) => dayValue(row.original.delay),

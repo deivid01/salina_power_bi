@@ -25,6 +25,7 @@ export async function GET(request: Request) {
         [
           'Código',
           'Descrição',
+          'Cadastro',
           'Unidade',
           'Quantidade',
           'Vendas (R$)',
@@ -34,10 +35,13 @@ export async function GET(request: Request) {
           'Lucro bruto comercial (R$)',
           'Participação no lucro (%)',
           'Margem (%)',
+          'Custo de reposição (R$)',
+          'Markup (%)',
         ],
         ...report.rows.map((row) => [
-          row.id,
+          row.id.split('.').at(-1)!,
           row.name,
+          row.place,
           row.unit,
           row.quantity,
           row.sales,
@@ -47,9 +51,11 @@ export async function GET(request: Request) {
           row.profit,
           row.profitShare,
           row.margin,
+          row.replacementCost,
+          row.markup,
         ]),
       ],
-      [0, 1],
+      [0, 1, 2],
     );
   } catch (error) {
     return fail(error);

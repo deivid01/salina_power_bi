@@ -15,6 +15,8 @@ import { revealForm } from './ui/reveal';
 import { monthLabel } from './analytics-format';
 import { Button } from './ui/button';
 import { useReport, type DemandRange } from './use-report';
+import { Col, Num, Value } from './ui/table';
+import { PanelTitle } from './ui/panel-title';
 
 type Progress = Awaited<ReturnType<typeof salesTargetProgress>>;
 type Preview = Awaited<ReturnType<typeof targetPreview>>;
@@ -91,7 +93,12 @@ export function TargetProgressPanel({
   return (
     <section className="panel target-progress">
       <div className="panel-heading">
-        <h2>Meta mensal de vendas</h2>
+        <PanelTitle title="Meta mensal de vendas">
+          Meta = vendas do mesmo mês do ano anterior × (1 + crescimento cadastrado ÷ 100). Alcance =
+          vendas do mês ÷ meta. O ritmo compara as vendas até hoje com a meta dividida igualmente
+          pelos dias do mês. Exemplo: base de R$ 100.000,00 com crescimento de 5% dá meta de R$
+          105.000,00.
+        </PanelTitle>
         <span className="chip">{monthLabel(month)}</span>
       </div>
       {error && (
@@ -221,7 +228,7 @@ export function TargetProgressPanel({
                 <thead>
                   <tr>
                     <th>Referência histórica</th>
-                    <th>Meta</th>
+                    <Col unit="currency">Meta</Col>
                     <th>Alcance</th>
                     <th>Desvio</th>
                     <th>Crescimento</th>
@@ -231,10 +238,10 @@ export function TargetProgressPanel({
                   {targets.map((row) => (
                     <tr key={row.label}>
                       <th scope="row">{row.label}</th>
-                      <td>{brl(row.target)}</td>
-                      <td>{pct(row.achievement)}</td>
-                      <td>{pct(row.deviation)}</td>
-                      <td>{pct(row.growth)}</td>
+                      <Num>{brl(row.target)}</Num>
+                      <Num>{pct(row.achievement)}</Num>
+                      <Num>{pct(row.deviation)}</Num>
+                      <Num>{pct(row.growth)}</Num>
                     </tr>
                   ))}
                 </tbody>
@@ -318,24 +325,24 @@ export function TargetProgressPanel({
                       <thead>
                         <tr>
                           <th>Dia</th>
-                          <th>Vendas</th>
-                          <th>Meta diária</th>
+                          <Col unit="currency">Vendas</Col>
+                          <Col unit="currency">Meta diária</Col>
                           <th>Participação na meta mensal</th>
                           <th>Alcance diário</th>
-                          <th>Meta acumulada</th>
-                          <th>Desvio do ritmo</th>
+                          <Col unit="currency">Meta acumulada</Col>
+                          <Col unit="currency">Desvio do ritmo</Col>
                         </tr>
                       </thead>
                       <tbody>
                         {data.daily.map((day) => (
                           <tr key={day.date}>
                             <th scope="row">{brazilianDay(day.date)}</th>
-                            <td>{brl(day.sales)}</td>
-                            <td>{brl(day.daily)}</td>
-                            <td>{pct(day.contribution)}</td>
-                            <td>{pct(day.achievement)}</td>
-                            <td>{brl(day.expectedAccumulated)}</td>
-                            <td>{brl(day.deviation)}</td>
+                            <Num>{brl(day.sales)}</Num>
+                            <Num>{brl(day.daily)}</Num>
+                            <Num>{pct(day.contribution)}</Num>
+                            <Num>{pct(day.achievement)}</Num>
+                            <Num>{brl(day.expectedAccumulated)}</Num>
+                            <Num>{brl(day.deviation)}</Num>
                           </tr>
                         ))}
                       </tbody>
@@ -447,7 +454,7 @@ export function SalesTargets({
                 <tr>
                   <th>Seção</th>
                   <th>Crescimento</th>
-                  <th>Meta principal do mês</th>
+                  <Col unit="currency">Meta principal do mês</Col>
                   {editable && <th>Ações</th>}
                 </tr>
               </thead>
@@ -461,9 +468,11 @@ export function SalesTargets({
                   return (
                     <tr key={target.sectionId}>
                       <th scope="row">{name}</th>
-                      <td>{pct(target.growth)}</td>
+                      <Num>{pct(target.growth)}</Num>
                       <td>
-                        <strong>{brl(target.mainTarget)}</strong>
+                        <strong>
+                          <Value>{brl(target.mainTarget)}</Value>
+                        </strong>
                       </td>
                       {editable && (
                         <td>
@@ -655,18 +664,18 @@ export function SalesTargets({
               <thead>
                 <tr>
                   <th>Referência</th>
-                  <th>Datas da base</th>
-                  <th>Vendas da base</th>
-                  <th>Meta calculada</th>
+                  <Col text>Datas da base</Col>
+                  <Col unit="currency">Vendas da base</Col>
+                  <Col unit="currency">Meta calculada</Col>
                 </tr>
               </thead>
               <tbody>
                 {preview.data.references.map((row, i) => (
                   <tr key={row.key}>
                     <th scope="row">{references[i]}</th>
-                    <td>{dateRange(row.start, row.end)}</td>
-                    <td>{row.missing ? 'Atualizando histórico…' : brl(row.sales)}</td>
-                    <td>{brl(row.target)}</td>
+                    <td className="text-cell">{dateRange(row.start, row.end)}</td>
+                    <Num>{row.missing ? 'Atualizando histórico…' : brl(row.sales)}</Num>
+                    <Num>{brl(row.target)}</Num>
                   </tr>
                 ))}
               </tbody>

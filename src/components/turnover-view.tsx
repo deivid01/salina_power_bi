@@ -34,6 +34,8 @@ import { storeIdsSafe } from './sales-view';
 import { Button } from './ui/button';
 import { ReportFallback, ReportFallbackInline } from './ui/feedback';
 import { useReport } from './use-report';
+import { Num, UnitMark } from './ui/table';
+import { PanelTitle } from './ui/panel-title';
 
 type Reading = Serialized<Awaited<ReturnType<typeof turnoverReport>>>;
 type Values = Pick<
@@ -164,7 +166,10 @@ export function TurnoverView({
             <>
               <section className="panel">
                 <div className="panel-heading">
-                  <h2>Evolução mensal</h2>
+                  <PanelTitle title="Evolução mensal">
+                    Mostra a medida escolhida mês a mês, nos últimos 12 meses. Giro maior ou tempo
+                    médio menor indica que a mercadoria fica menos tempo parada.
+                  </PanelTitle>
                   <div className="report-toggle" role="group" aria-label="Medida da evolução">
                     {evolutionMeasures.map((item) => (
                       <button
@@ -187,7 +192,11 @@ export function TurnoverView({
               </section>
               {data.stores.length > 1 && (
                 <section className="panel">
-                  <h2>Giro por loja</h2>
+                  <PanelTitle title="Giro por loja">
+                    Giro = CMV ÷ estoque médio de cada loja. Exemplo: CMV de R$ 200.000,00 e estoque
+                    médio de R$ 100.000,00 dão giro 2, ou seja, o estoque foi vendido duas vezes no
+                    período.
+                  </PanelTitle>
                   <MeasureTable
                     measures={measures}
                     columns={[
@@ -293,11 +302,11 @@ export function TurnoverView({
 
 type RotationRow = Values & { id: number; name: string; share?: string | null; selected?: boolean };
 const rotationColumns = [
-  ['Giro', 'turnover'],
-  ['Tempo médio', 'stockDays'],
-  ['Estoque médio', 'stock'],
-  ['Estoque atual', 'closing'],
-  ['CMV', 'cogs'],
+  ['Giro', 'turnover', 'ratio'],
+  ['Tempo médio', 'stockDays', 'days'],
+  ['Estoque médio', 'stock', 'currency'],
+  ['Estoque atual', 'closing', 'currency'],
+  ['CMV', 'cogs', 'currency'],
 ] as const;
 function RotationTable({
   title,
@@ -324,7 +333,11 @@ function RotationTable({
   return (
     <section className="panel">
       <div className="panel-heading">
-        <h2>{title}</h2>
+        <PanelTitle title={title}>
+          Giro = CMV ÷ estoque médio. Tempo médio = dias do período ÷ giro. Estoque atual é o saldo
+          do último dia fechado. Clique no nome para ver o nível abaixo e no título da coluna para
+          ordenar.
+        </PanelTitle>
         {back && (
           <button type="button" className="text-button" onClick={back.run}>
             {back.label}
@@ -337,7 +350,7 @@ function RotationTable({
           <thead>
             <tr>
               <th scope="col">Nome</th>
-              {rotationColumns.map(([label, key]) => (
+              {rotationColumns.map(([label, key, unit]) => (
                 <th
                   key={key}
                   scope="col"
@@ -349,6 +362,7 @@ function RotationTable({
                     onClick={() => setSort({ key, down: sort.key === key ? !sort.down : true })}
                   >
                     {label}
+                    <UnitMark unit={unit} />
                     {sort.key === key ? (sort.down ? ' ↓' : ' ↑') : ''}
                   </button>
                 </th>
@@ -363,11 +377,11 @@ function RotationTable({
                     {row.name}
                   </button>
                 </th>
-                <td>{ratioValue(row.turnover)}</td>
-                <td>{dayValue(row.stockDays)}</td>
-                <td>{brl(row.stock)}</td>
-                <td>{brl(row.closing)}</td>
-                <td>{brl(row.cogs)}</td>
+                <Num>{ratioValue(row.turnover)}</Num>
+                <Num>{dayValue(row.stockDays)}</Num>
+                <Num>{brl(row.stock)}</Num>
+                <Num>{brl(row.closing)}</Num>
+                <Num>{brl(row.cogs)}</Num>
               </tr>
             ))}
           </tbody>
@@ -378,15 +392,14 @@ function RotationTable({
 }
 
 const productColumns = [
-  ['Seção', ''],
-  ['Estoque atual', 'stock'],
-  ['Estoque médio', 'average'],
-  ['Vendido', 'sold'],
-  ['CMV', 'cogs'],
-  ['Giro', 'turnover'],
-  ['Tempo médio', 'days'],
-  ['Cobertura', 'coverage'],
-  ['Última venda', 'lastSale'],
+  ['Estoque atual', 'stock', undefined],
+  ['Estoque médio', 'average', undefined],
+  ['Vendido', 'sold', undefined],
+  ['CMV', 'cogs', 'currency'],
+  ['Giro', 'turnover', undefined],
+  ['Tempo médio', 'days', 'days'],
+  ['Cobertura', 'coverage', 'days'],
+  ['Última venda', 'lastSale', undefined],
 ] as const;
 function ProductTable({
   data,
@@ -406,19 +419,17 @@ function ProductTable({
   const pages = Math.max(1, Math.ceil(data.total / 25));
   const sort = details.sort || 'stock';
   const down = details.direction !== 'asc';
-  const header = (label: string, key: string) =>
-    key ? (
-      <button
-        type="button"
-        className="sort-button"
-        onClick={() => update({ sort: key, direction: sort === key && down ? 'asc' : 'desc' })}
-      >
-        {label}
-        {sort === key ? (down ? ' ↓' : ' ↑') : ''}
-      </button>
-    ) : (
-      label
-    );
+  const header = (label: string, key: string, unit?: Unit) => (
+    <button
+      type="button"
+      className="sort-button"
+      onClick={() => update({ sort: key, direction: sort === key && down ? 'asc' : 'desc' })}
+    >
+      {label}
+      <UnitMark unit={unit} />
+      {sort === key ? (down ? ' ↓' : ' ↑') : ''}
+    </button>
+  );
   const since = (day: string) => {
     const days = Math.round((Date.parse(localDay()) - Date.parse(day)) / 86400000);
     return days <= 0 ? 'hoje' : days === 1 ? 'ontem' : `há ${days.toLocaleString('pt-BR')} dias`;
@@ -426,7 +437,12 @@ function ProductTable({
   return (
     <section className="panel">
       <div className="panel-heading">
-        <h2>Produtos</h2>
+        <PanelTitle title="Produtos">
+          Estoque atual é o saldo do último dia fechado e estoque médio, a média dos saldos diários,
+          os dois a custo médio. Tempo médio indica quantos dias o estoque leva para ser vendido.
+          Cobertura = estoque atual ÷ venda média por dia: mostra por quantos dias ele dura no ritmo
+          do período.
+        </PanelTitle>
         <a className="button button-outline" href={exportUrl}>
           Exportar Excel
         </a>
@@ -482,15 +498,13 @@ function ProductTable({
                 >
                   {header('Produto', 'name')}
                 </th>
-                {productColumns.map(([label, key]) => (
+                {productColumns.map(([label, key, unit]) => (
                   <th
                     key={label}
                     scope="col"
-                    aria-sort={
-                      !key ? undefined : sort !== key ? 'none' : down ? 'descending' : 'ascending'
-                    }
+                    aria-sort={sort !== key ? 'none' : down ? 'descending' : 'ascending'}
                   >
-                    {header(label, key)}
+                    {header(label, key, unit)}
                   </th>
                 ))}
               </tr>
@@ -500,24 +514,27 @@ function ProductTable({
                 <tr key={row.productId}>
                   <th scope="row">
                     {row.productName}
-                    <small>{row.productId}</small>
+                    <small>
+                      {row.productId} · {sectionName(row.sectionId)}
+                    </small>
                   </th>
-                  <td>{sectionName(row.sectionId)}</td>
                   <td>
-                    {quantityValue(row.closingQuantity)} {row.unit}
+                    {quantityValue(row.closingQuantity)}{' '}
+                    <span className="unit-mark">{row.unit}</span>
                     <small>{brl(row.closingValue)}</small>
                   </td>
                   <td>
-                    {quantityValue(row.averageQuantity)} {row.unit}
+                    {quantityValue(row.averageQuantity)}{' '}
+                    <span className="unit-mark">{row.unit}</span>
                     <small>{brl(row.averageValue)}</small>
                   </td>
                   <td>
-                    {quantityValue(row.soldQuantity)} {row.unit}
+                    {quantityValue(row.soldQuantity)} <span className="unit-mark">{row.unit}</span>
                   </td>
-                  <td>{brl(row.cogs)}</td>
-                  <td>{ratioValue(row.turnover)}</td>
-                  <td>{dayValue(row.stockDays)}</td>
-                  <td>{dayValue(row.coverageDays)}</td>
+                  <Num>{brl(row.cogs)}</Num>
+                  <Num>{ratioValue(row.turnover)}</Num>
+                  <Num>{dayValue(row.stockDays)}</Num>
+                  <Num>{dayValue(row.coverageDays)}</Num>
                   <td>
                     {row.lastSale ? (
                       <>

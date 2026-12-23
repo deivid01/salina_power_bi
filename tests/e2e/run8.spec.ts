@@ -382,11 +382,11 @@ test('Filtro de quebras alterna visível, invisível e ambas no resumo, gráfico
     await expect(chart.getByText('Quebra invisível', { exact: true })).toHaveCount(
       expectedInvisible,
     );
-    await expect(page.getByRole('columnheader', { name: 'Visível (%)', exact: true })).toHaveCount(
-      expectedVisible,
-    );
     await expect(
-      page.getByRole('columnheader', { name: 'Invisível (%)', exact: true }),
+      page.getByRole('columnheader', { name: 'Visível sobre vendas', exact: true }),
+    ).toHaveCount(expectedVisible);
+    await expect(
+      page.getByRole('columnheader', { name: 'Invisível sobre vendas', exact: true }),
     ).toHaveCount(expectedInvisible);
   }
   await page.goto(
@@ -396,10 +396,12 @@ test('Filtro de quebras alterna visível, invisível e ambas no resumo, gráfico
   await expect(
     page.getByRole('img', { name: 'Quebra invisível por loja no período' }),
   ).toBeVisible();
-  await expect(page.getByRole('columnheader', { name: 'Invisível (%)', exact: true })).toHaveCount(
-    1,
-  );
-  await expect(page.getByRole('columnheader', { name: 'Visível (%)', exact: true })).toHaveCount(0);
+  await expect(
+    page.getByRole('columnheader', { name: 'Invisível sobre vendas', exact: true }),
+  ).toHaveCount(1);
+  await expect(
+    page.getByRole('columnheader', { name: 'Visível sobre vendas', exact: true }),
+  ).toHaveCount(0);
   const changes = page.locator('.comparison-changes');
   await expect(changes.getByText('Quebra invisível', { exact: true })).toBeVisible();
   await expect(changes.getByText('Quebra visível', { exact: true })).toHaveCount(0);

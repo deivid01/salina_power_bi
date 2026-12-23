@@ -476,6 +476,7 @@ export function IntegrationPanel({
               {
                 id: 'progress',
                 header: 'Partes concluídas',
+                meta: { numeric: true },
                 cell: ({ row }) =>
                   `${row.original.batches.filter((b) => b.status === 'success').length}/${row.original.batches.length}`,
               },
@@ -524,7 +525,7 @@ export function IntegrationPanel({
                 header: 'Situação',
                 cell: ({ getValue }) => <Situation value={getValue() as string} />,
               },
-              { accessorKey: 'rowCount', header: 'Registros lidos' },
+              { accessorKey: 'rowCount', header: 'Registros lidos', meta: { numeric: true } },
               { accessorKey: 'errorCode', header: 'Código técnico' },
             ]}
           />

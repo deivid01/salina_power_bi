@@ -130,7 +130,13 @@ test('run6: indicador customizado, percentual, evidência manual, edição e his
   );
 });
 test('run6: referências oficiais têm valores rastreáveis, são imutáveis e sugestão não sobrescreve meta', async () => {
-  const references = await (await call('/api/industry')).json();
+  // As revisões são imutáveis e se acumulam no banco de QA: a original pode sair da primeira página.
+  const references = [];
+  for (let page = 1, size = 25; size === 25; page++) {
+    const rows = await (await call(`/api/industry?page=${page}`)).json();
+    references.push(...rows);
+    size = rows.length;
+  }
   const loss = references.find((r: { id: string }) => r.id === 'abras-loss-2025');
   assert.equal(new Decimal(loss.value).toString(), '1.82');
   assert.match(loss.sourceUrl, /abras.com.br/);

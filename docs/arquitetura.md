@@ -52,3 +52,5 @@ Expense mantém o lançamento original; ExpenseAllocation mantém snapshots mone
 ## Conjuntos mensais
 
 Estoque, títulos e contabilidade usam a mesma fila e o mesmo worker, com cobertura por conjunto, mês e loja em `DatasetCoverage`. As tabelas `StockDaily`, `ProductMonth`, `ProductGroup`, `FinanceTitle` e `AccountBalance` guardam cópias do ERP, substituídas por lote na mesma transação da cobertura. As páginas analíticas consultam somente o PostgreSQL.
+
+`ProductDaily` guarda venda, quantidade e custo de reposição por produto e dia, para a curva ABC em períodos que não são meses inteiros. É gravada na mesma transação do conjunto `inventory`, com cobertura própria (`productDaily`). Mês sem essa cobertura volta para a fila automaticamente; até ser lido, a consulta usa meses inteiros e avisa. Seção, grupo e subgrupo vêm de `ProductMonth`, isto é, do cadastro na data da última leitura do mês; `SalesDaily` guarda a seção da data da carga diária. O total das duas é igual, mas um produto que muda de seção no ERP desloca valor entre seções.

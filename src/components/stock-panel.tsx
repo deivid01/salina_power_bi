@@ -88,7 +88,7 @@ export function StockPanel({ me, initialStore }: { me: Me; initialStore: string 
                     <th>Produto</th>
                     <th>Descrição</th>
                     <th>Loja</th>
-                    <th>Quantidade</th>
+                    <th className="num">Quantidade</th>
                     <th>Unidade</th>
                     <th>Última movimentação de venda</th>
                   </tr>
@@ -100,7 +100,7 @@ export function StockPanel({ me, initialStore }: { me: Me; initialStore: string 
                         <td>{row.COD_PRODUTO}</td>
                         <td>{row.DES_PRODUTO}</td>
                         <td>{row.COD_LOJA}</td>
-                        <td>
+                        <td className="num">
                           {row.QTD_EST_ATUAL == null
                             ? 'Indisponível'
                             : row.QTD_EST_ATUAL.toLocaleString('pt-BR')}

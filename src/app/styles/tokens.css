@@ -39,6 +39,9 @@
   --gap: 18px;
   --card: 24px;
   --page: 28px;
+  --cell: 12px;
+  --rule: color-mix(in srgb, var(--control) 55%, transparent);
+  --rule-soft: color-mix(in srgb, var(--border) 62%, transparent);
   --sidebar-width: 264px;
   --sidebar-inset: 12px;
   --topbar-height: 64px;

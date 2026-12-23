@@ -76,9 +76,11 @@ Em **Gerenciamento de quebras**, filtre datas, loja, seção, grupo, subgrupo, p
 
 ## Ciclo, giro, liquidez e análises
 
-As cinco páginas abrem no último mês completo. Use **Filtrar resultados** para mudar loja, seção e datas; nada muda antes de **Realizar filtragem**. **Limpar filtros** volta à rede. Passe o cursor ou toque no ícone de informação para ver a fórmula. Cada gráfico tem **Ver dados em tabela**.
+As cinco páginas abrem no último mês completo. Use **Filtrar resultados** para mudar loja, seção e datas; nada muda antes de **Realizar filtragem**. **Limpar filtros** volta à rede. Passe o cursor ou toque no ícone de informação para ver a fórmula. Os títulos dos painéis têm o mesmo ícone, com o que o painel mostra e como ler. Cada gráfico tem **Ver dados em tabela**. Nas tabelas, a unidade (R$, dias) aparece no cabeçalho ou no nome da linha, não em cada valor.
 
 **Ciclo operacional e financeiro** mostra quantos dias a mercadoria fica em estoque, quanto tempo a venda leva para ser recebida e quanto tempo a empresa tem para pagar. Ciclo financeiro positivo indica que a empresa paga antes de receber. Negativo indica que recebe antes de pagar. O prazo contratado vem dos vencimentos; o efetivo, das baixas.
+
+A **Linha do tempo média de uma compra** começa no dia 0, com a chegada da mercadoria, e marca em ordem o pagamento ao fornecedor, a venda e o recebimento. As duas faixas abaixo cobrem o mesmo intervalo: **Onde está o dinheiro da compra** separa o tempo em estoque do tempo a receber; **Quem paga por esse tempo** separa o prazo dado pelo fornecedor do período coberto pela empresa.
 
 **Giro de estoque** permite abrir seção, grupo e subgrupo, buscar produtos e exportar para Excel. Em **Situação**, escolha itens com estoque e sem venda ou com estoque negativo. As metas de giro e de prazo são cadastradas em **Metas operacionais**.
 
@@ -86,7 +88,7 @@ As cinco páginas abrem no último mês completo. Use **Filtrar resultados** par
 
 **Análise horizontal** compara dois períodos livres. A tela avisa quando as durações são diferentes. Aumento ou queda não significa resultado bom ou ruim.
 
-**Análise vertical** mostra a participação de cada seção, grupo ou produto e a curva ABC. Os limites das classes podem ser alterados em **Distribuição das classes** e valem para todos os usuários.
+**Análise vertical** mostra a participação de cada seção, grupo, subgrupo ou produto e a curva ABC. Escolha **Seção**, **Grupo** e **Subgrupo** em ordem, ou digite o nome em **Localizar** (por exemplo, `arroz 5kg`) para ir direto. O filtro vale para toda a página. **Mostrar por** troca o nível da tabela sem mudar o filtro. A classificação é a do cadastro atual do ERP: se um produto mudou de seção depois da venda, a soma dos grupos pode diferir um pouco do valor da seção. Os limites das classes podem ser alterados em **Distribuição das classes** e valem para todos os usuários.
 
 Quando um aviso informar saldos negativos no estoque, corrija-os no ERP: eles reduzem o estoque médio e o prazo de estocagem.
 

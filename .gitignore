@@ -41,6 +41,7 @@ scripts/financial-run2/
 scripts/run6-*
 scripts/run7-*
 scripts/run9/reconcile.ts
+scripts/run9/reconcile-abc.ts
 scripts/run9/research.ts
 scripts/*-evidence.*
 scripts/inspect-workbook.py

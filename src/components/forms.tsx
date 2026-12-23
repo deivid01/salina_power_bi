@@ -47,6 +47,7 @@ function StoreField({
   );
 }
 export { KpiPanel as TargetPanel } from './kpi-panel';
+import { Col, Num } from './ui/table';
 export function ExpensePanel({ me, month, store }: { me: Me; month: string; store: string }) {
   type List = {
     rows: Expense[];
@@ -222,6 +223,7 @@ export function ExpensePanel({ me, month, store }: { me: Me; month: string; stor
             {
               accessorKey: 'amount',
               header: 'Valor',
+              meta: { unit: 'currency' },
               cell: ({ getValue }) => brl(getValue() as string),
             },
             {
@@ -390,24 +392,24 @@ export function ExpensePanel({ me, month, store }: { me: Me; month: string; stor
       <section className="panel expense-totals">
         <h2>Totais por loja e corporativo</h2>
         <div className="table-scroll">
-          <table>
+          <table className="report-table">
             <thead>
               <tr>
-                <th>Distribuição</th>
-                <th>Valor no mês</th>
+                <Col text>Distribuição</Col>
+                <Col unit="currency">Valor no mês</Col>
               </tr>
             </thead>
             <tbody>
               {totalsByStore.map((p) => (
                 <tr key={p.storeId}>
-                  <td>Loja {p.storeId}</td>
-                  <td>{p.amount === null ? 'Sem lançamentos' : brl(p.amount)}</td>
+                  <th scope="row">Loja {p.storeId}</th>
+                  <Num>{p.amount === null ? 'Sem lançamentos' : brl(p.amount)}</Num>
                 </tr>
               ))}
               {!store && (
                 <tr>
-                  <td>Corporativa sem rateio</td>
-                  <td>{corporateAmount === null ? 'Sem lançamentos' : brl(corporateAmount)}</td>
+                  <th scope="row">Corporativa sem rateio</th>
+                  <Num>{corporateAmount === null ? 'Sem lançamentos' : brl(corporateAmount)}</Num>
                 </tr>
               )}
             </tbody>
@@ -495,21 +497,25 @@ export function BudgetPanel({ me, month, store }: { me: Me; month: string; store
             {
               accessorKey: 'planned',
               header: 'Compras planejadas',
+              meta: { unit: 'currency' },
               cell: ({ getValue }) => brl(getValue() as string),
             },
             {
               accessorKey: 'approved',
               header: 'Aprovado',
+              meta: { unit: 'currency' },
               cell: ({ getValue }) => brl(getValue() as string),
             },
             {
               accessorKey: 'used',
               header: 'Utilizado',
+              meta: { unit: 'currency' },
               cell: ({ getValue }) => brl(getValue() as string),
             },
             {
               accessorKey: 'balance',
               header: 'Saldo',
+              meta: { unit: 'currency' },
               cell: ({ getValue }) => brl(getValue() as string),
             },
             ...(me.permissions.includes('budget:write')

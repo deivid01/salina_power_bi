@@ -17,6 +17,8 @@ import { brazilianDay, writeReportFilters } from './report-filters';
 import { Button } from './ui/button';
 import { ReportFallback } from './ui/feedback';
 import { useReport } from './use-report';
+import { Col, Num } from './ui/table';
+import { PanelTitle } from './ui/panel-title';
 
 type Reading = Serialized<Awaited<ReturnType<typeof liquidityReport>>>;
 type Position = NonNullable<Reading['current']>;
@@ -151,7 +153,11 @@ export function LiquidityView({ dark }: { dark: boolean }) {
           </section>
           <div className="analytics-pair">
             <section className="panel">
-              <h2>Evolução dos índices</h2>
+              <PanelTitle title="Evolução dos índices">
+                Mostra os índices de liquidez no fim de cada mês contábil. Índice 1 significa que há
+                R$ 1,00 de recursos para cada R$ 1,00 de dívida do mesmo prazo. Abaixo de 1, os
+                recursos não cobrem a dívida.
+              </PanelTitle>
               <AnalyticsChart
                 {...ratioChart}
                 unit="ratio"
@@ -160,7 +166,10 @@ export function LiquidityView({ dark }: { dark: boolean }) {
               />
             </section>
             <section className="panel">
-              <h2>Ativo e passivo circulante</h2>
+              <PanelTitle title="Ativo e passivo circulante">
+                Ativo circulante é o que a empresa tem ou recebe em até 12 meses. Passivo circulante
+                é o que paga no mesmo prazo. A diferença entre os dois é o capital de giro líquido.
+              </PanelTitle>
               <AnalyticsChart
                 {...balanceChart}
                 kind="column"
@@ -192,7 +201,10 @@ export function LiquidityView({ dark }: { dark: boolean }) {
           </div>
           <section className="panel">
             <div className="panel-heading">
-              <h2>Títulos por vencimento em {brazilianDay(current.titlesDay)}</h2>
+              <PanelTitle title={`Títulos por vencimento em ${brazilianDay(current.titlesDay)}`}>
+                Distribui os títulos em aberto nessa data pela faixa de vencimento. Vencido é o que
+                passou da data e ainda não teve baixa no ERP.
+              </PanelTitle>
             </div>
             {current.titles ? (
               <>
@@ -232,7 +244,10 @@ export function LiquidityView({ dark }: { dark: boolean }) {
           </section>
           {comparison && (
             <section className="panel">
-              <h2>Comparação entre datas contábeis</h2>
+              <PanelTitle title="Comparação entre datas contábeis">
+                Coloca lado a lado os saldos e índices dos dois meses escolhidos no filtro.
+                Diferença = mês atual − mês comparado.
+              </PanelTitle>
               <PeriodCharts
                 names={[monthTitle(comparison), monthTitle(current)]}
                 rows={comparisonRows(measures, comparison, current)}
@@ -279,13 +294,16 @@ function Composition({
 }) {
   return (
     <section className="panel">
-      <h2>{title}</h2>
+      <PanelTitle title={title}>
+        Saldo de cada conta no balancete do ERP no fim do mês. Participação = saldo da conta ÷ total
+        do grupo.
+      </PanelTitle>
       <div className="table-wrap">
         <table className="report-table">
           <thead>
             <tr>
               <th scope="col">Conta</th>
-              <th scope="col">Saldo</th>
+              <Col unit="currency">Saldo</Col>
               <th scope="col">Participação</th>
             </tr>
           </thead>
@@ -295,16 +313,16 @@ function Composition({
                 <th scope="row" className="account-name">
                   {row.name.toLocaleLowerCase('pt-BR')}
                 </th>
-                <td>{brl(row.value)}</td>
-                <td>{pct(ratio(row.value, total))}</td>
+                <Num>{brl(row.value)}</Num>
+                <Num>{pct(ratio(row.value, total))}</Num>
               </tr>
             ))}
           </tbody>
           <tfoot>
             <tr>
               <th scope="row">Total</th>
-              <td>{brl(total)}</td>
-              <td>{pct(ratio(total, total))}</td>
+              <Num>{brl(total)}</Num>
+              <Num>{pct(ratio(total, total))}</Num>
             </tr>
           </tfoot>
         </table>

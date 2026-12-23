@@ -91,22 +91,28 @@ export async function productMonths(period: Period, storeIds: number[]) {
 }
 export type ProductMonths = NonNullable<Awaited<ReturnType<typeof productMonths>>>;
 
-export const productFilter = (input: {
-  storeIds: number[];
-  sectionId: number;
-  groupId?: number;
-  subgroupId?: number;
-  search?: string;
-}) => Prisma.sql`"storeId" = ANY(${input.storeIds}::int[])
-  AND (${input.sectionId}=0 OR "sectionId"=${input.sectionId})
-  ${input.groupId === undefined ? Prisma.empty : Prisma.sql`AND "groupId"=${input.groupId}`}
-  ${input.subgroupId === undefined ? Prisma.empty : Prisma.sql`AND "subgroupId"=${input.subgroupId}`}
+export function productFilter(
+  input: {
+    storeIds: number[];
+    sectionId: number;
+    groupId?: number;
+    subgroupId?: number;
+    search?: string;
+  },
+  table = 'ProductMonth',
+) {
+  const column = (name: string) => Prisma.raw(`"${table}"."${name}"`);
+  return Prisma.sql`${column('storeId')} = ANY(${input.storeIds}::int[])
+  AND (${input.sectionId}=0 OR ${column('sectionId')}=${input.sectionId})
+  ${input.groupId === undefined ? Prisma.empty : Prisma.sql`AND ${column('groupId')}=${input.groupId}`}
+  ${input.subgroupId === undefined ? Prisma.empty : Prisma.sql`AND ${column('subgroupId')}=${input.subgroupId}`}
   ${
     input.search
-      ? Prisma.sql`AND (position(${input.search} in "productId")>0
-        OR position(lower(${input.search}) in lower("productName"))>0)`
+      ? Prisma.sql`AND (position(${input.search} in ${column('productId')})>0
+        OR position(lower(${input.search}) in lower(${column('productName')}))>0)`
       : Prisma.empty
   }`;
+}
 
 type ProductRow = {
   productId: string;

@@ -183,6 +183,11 @@ export const monthlySourceVersions: Record<MonthlyDataset, string> = {
   finance: 'solidus-fluxo-nf-v1',
   accounting: 'solidus-saldo-contabil-v1',
 };
+// Vendas por dia e produto, gravadas na mesma transação do estoque do mês.
+export const productDailyCoverage = {
+  dataset: 'productDaily',
+  sourceVersion: 'solidus-abc-produto-dia-v1',
+} as const;
 // Títulos em aberto no início da janela, anteriores ao primeiro mês extraído.
 export const openingPartition = 'anterior';
 
@@ -201,5 +206,62 @@ export function negativeStockEffect(
     amount: amount.toFixed(6),
     share: ratio(amount.toString(), positive.toString()),
     stockDays: averagePeriod(positive.toFixed(6), cogs, days),
+  };
+}
+
+/* Separa o período em meses inteiros, já somados por produto, e trechos lidos dia a dia.
+   Exemplo: 15/10 a 30/11 usa 15 a 31/10 por dia e novembro inteiro. */
+export function monthParts(period: { start: string; end: string }) {
+  const full: string[] = [];
+  const partial: { month: string; start: string; end: string }[] = [];
+  for (const month of monthsBetween(period.start, period.end)) {
+    const window = monthWindow(month);
+    const start = period.start > window.start ? period.start : window.start;
+    const end = period.end < window.end ? period.end : window.end;
+    if (start === window.start && end === window.end) full.push(month);
+    else partial.push({ month, start, end });
+  }
+  return { full, partial };
+}
+
+export type CycleSegment = {
+  key: 'stock' | 'receipt' | 'payment' | 'own' | 'slack';
+  from: number;
+  to: number;
+};
+/* Leitura do ciclo em duas faixas com o mesmo início e o mesmo fim: o caminho da mercadoria até o
+   dinheiro entrar e quem paga por esse tempo. A diferença entre recebimento e pagamento completa
+   a faixa mais curta. */
+export function cycleTimeline(values: {
+  stockDays: string | null;
+  operating: string | null;
+  paymentDays: string | null;
+}) {
+  if (values.stockDays === null || values.operating === null || values.paymentDays === null)
+    return null;
+  const [sale, receipt, payment] = [values.stockDays, values.operating, values.paymentDays].map(
+    Number,
+  );
+  if (sale < 0 || receipt < sale || payment < 0) return null;
+  const end = Math.max(receipt, payment);
+  if (end <= 0) return null;
+  const segments = (rows: CycleSegment[]) => rows.filter((row) => row.to > row.from);
+  return {
+    end,
+    path: segments([
+      { key: 'stock', from: 0, to: sale },
+      { key: 'receipt', from: sale, to: receipt },
+      { key: 'slack', from: receipt, to: end },
+    ]),
+    funding: segments([
+      { key: 'payment', from: 0, to: payment },
+      { key: 'own', from: payment, to: end },
+    ]),
+    events: [
+      { key: 'purchase' as const, day: 0 },
+      { key: 'sale' as const, day: sale },
+      { key: 'receipt' as const, day: receipt },
+      { key: 'payment' as const, day: payment },
+    ].sort((a, b) => a.day - b.day),
   };
 }

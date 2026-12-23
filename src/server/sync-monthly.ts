@@ -6,6 +6,7 @@ import {
   monthsBetween,
   openingPartition,
   payableRole,
+  productDailyCoverage,
   receiptMethod,
   receivableRole,
   type MonthlyDataset,
@@ -66,6 +67,58 @@ type SaleRow = {
   QUANTITY: string;
 };
 
+type ProductSaleRow = {
+  SALE_DATE: string;
+  PRODUCT_ID: string;
+  QUANTITY: string;
+  SALES: string;
+  REPLACEMENT_COST: string;
+};
+// O mês é lido em faixas curtas para manter cada consulta ao ERP pequena.
+const saleSlice = 8;
+async function productSales(storeId: number, start: string, end: string) {
+  const rows: ProductSaleRow[] = [];
+  for (let from = start; from <= end; from = shiftDay(from, saleSlice)) {
+    const until = shiftDay(from, saleSlice - 1);
+    rows.push(
+      ...(await readOracle<ProductSaleRow>('salesByDayProduct', {
+        storeId,
+        fromDate: from,
+        toDate: until > end ? end : until,
+      })),
+    );
+  }
+  return rows;
+}
+async function saveProductSales(
+  tx: Tx,
+  month: string,
+  storeId: number,
+  rows: ProductSaleRow[],
+  through: string,
+  completedAt: Date,
+) {
+  const window = monthWindow(month);
+  await tx.productDaily.deleteMany({
+    where: { storeId, date: { gte: window.start, lte: window.end } },
+  });
+  const size = 10000;
+  for (let offset = 0; offset < rows.length; offset += size) {
+    const part = rows.slice(offset, offset + size);
+    await tx.$executeRaw`INSERT INTO "ProductDaily" ("storeId","date","productId","quantity","sales","replacementCost")
+      SELECT ${storeId}::int,* FROM unnest(${part.map((row) => row.SALE_DATE)}::text[],
+        ${part.map((row) => row.PRODUCT_ID)}::text[],${part.map((row) => row.QUANTITY)}::numeric[],
+        ${part.map((row) => row.SALES)}::numeric[],${part.map((row) => row.REPLACEMENT_COST)}::numeric[])`;
+  }
+  const { dataset, sourceVersion } = productDailyCoverage;
+  const data = { through, completedAt, sourceVersion };
+  await tx.datasetCoverage.upsert({
+    where: { dataset_month_storeId: { dataset, month, storeId } },
+    create: { dataset, month, storeId, ...data },
+    update: data,
+  });
+}
+
 async function inventory(month: string, storeId: number): Promise<Extraction> {
   const window = monthWindow(month);
   const yesterday = shiftDay(localDay(), -1);
@@ -74,7 +127,10 @@ async function inventory(month: string, storeId: number): Promise<Extraction> {
   if (last < window.start)
     return {
       rowCount: 0,
-      save: (tx, now) => cover(tx, 'inventory', month, storeId, last, now),
+      save: async (tx, now) => {
+        await saveProductSales(tx, month, storeId, [], last, now);
+        await cover(tx, 'inventory', month, storeId, last, now);
+      },
     };
   const pending = readOracle<SaleRow>('inventorySales', { ...binds, toDate: last });
   pending.catch(() => {});
@@ -95,6 +151,7 @@ async function inventory(month: string, storeId: number): Promise<Extraction> {
           where: { storeId, date: { gte: window.start, lte: window.end } },
         });
         await tx.productMonth.deleteMany({ where: { month, storeId } });
+        await saveProductSales(tx, month, storeId, [], value, now);
         await cover(tx, 'inventory', month, storeId, value, now);
       },
     };
@@ -193,8 +250,9 @@ async function inventory(month: string, storeId: number): Promise<Extraction> {
       facts.set(row.PRODUCT_ID, target);
     }
   }
+  const detail = await productSales(storeId, window.start, through);
   return {
-    rowCount: daily.size + facts.size,
+    rowCount: daily.size + facts.size + detail.length,
     save: async (tx, now) => {
       await tx.stockDaily.deleteMany({
         where: { storeId, date: { gte: window.start, lte: window.end } },
@@ -212,6 +270,7 @@ async function inventory(month: string, storeId: number): Promise<Extraction> {
         })),
         skipDuplicates: true,
       });
+      await saveProductSales(tx, month, storeId, detail, through, now);
       await cover(tx, 'inventory', month, storeId, through, now);
     },
   };

@@ -194,6 +194,7 @@ export function RecurrencePanel({
             {
               id: 'amount',
               header: 'Valor padrão',
+              meta: { unit: 'currency' },
               cell: ({ row }) => brl(row.original.revisions[0]?.data.amount),
             },
             {
@@ -467,6 +468,7 @@ export function RecurrencePanel({
               {
                 accessorKey: 'amount',
                 header: 'Valor',
+                meta: { unit: 'currency' },
                 cell: ({ getValue }) => brl(getValue() as string | undefined),
               },
               {

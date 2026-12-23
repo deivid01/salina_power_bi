@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { minus } from '@/domain/finance';
+import { ratio } from '@/domain/financial';
 import type { verticalReport } from '@/server/vertical';
 import type { Me } from './types';
 import { api, brl, pct } from './api';
@@ -10,6 +11,7 @@ import { AnalyticsChart } from './analytics-chart';
 import { PeriodCharts, storeRows, type ComparisonRow } from './period-comparison';
 import { monthLabel, quantityValue } from './analytics-format';
 import { DataStatus, Metric, missingRanges, periodName, type Serialized } from './analytics-ui';
+import { HierarchyFilter } from './hierarchy-filter';
 import {
   ComparisonPanel,
   ReportToolbar,
@@ -21,6 +23,8 @@ import {
 import { storeIdsSafe } from './sales-view';
 import { Button } from './ui/button';
 import { ReportFallback, ReportFallbackInline } from './ui/feedback';
+import { PanelTitle } from './ui/panel-title';
+import { Col, Num, ShareCell } from './ui/table';
 import { useReport } from './use-report';
 
 type Reading = Serialized<Awaited<ReturnType<typeof verticalReport>>>;
@@ -33,6 +37,12 @@ const levelNames = {
   subgroup: ['Subgrupo', 'subgrupos'],
   product: ['Produto', 'produtos'],
 } as const;
+const levelViews = [
+  ['section', '', 'Seções'],
+  ['group', 'groups', 'Grupos'],
+  ['subgroup', 'subgroups', 'Subgrupos'],
+  ['product', 'products', 'Produtos'],
+] as const;
 const url = (params: Record<string, string>) =>
   '/api/vertical?' + new URLSearchParams(Object.entries(params).filter(([, value]) => value));
 
@@ -129,6 +139,9 @@ export function VerticalView({
   const pages = data ? Math.max(1, Math.ceil(data.count / 25)) : 1;
   const [singular, plural] = data ? levelNames[data.level] : ['', ''];
   const classA = data?.distribution[0];
+  // A visão nunca sobe acima do filtro: dentro de um grupo só existem subgrupos e produtos.
+  const firstLevel = section ? (details.group ? (details.subgroup ? 3 : 2) : 1) : 0;
+  const views = levelViews.slice(firstLevel);
   const denominator = !data
     ? ''
     : data.path.length
@@ -141,6 +154,11 @@ export function VerticalView({
         <ReportFallback error={error}>Consultando participações…</ReportFallback>
       ) : (
         <>
+          <HierarchyFilter
+            me={me}
+            value={{ section, group: details.group, subgroup: details.subgroup }}
+            onChange={(value) => update({ ...value, view: '', q: '', abc: '' })}
+          />
           <section className="panel sales-primary">
             <div className="panel-heading">
               <h2>Composição das vendas</h2>
@@ -182,6 +200,9 @@ export function VerticalView({
                   label="Vendas"
                   value={brl(data.total)}
                   help="Vendas do PDV e do balcão, já sem cupons cancelados e sem a seção de brindes. É o total usado como 100%."
+                  detail={
+                    data.shareOfAll && `${pct(data.shareOfAll)} das vendas de todas as seções`
+                  }
                 />
                 <Metric
                   label="Lucro bruto comercial"
@@ -203,11 +224,18 @@ export function VerticalView({
             ) : (
               <p className="muted">A participação exige as vendas completas do recorte.</p>
             )}
-            {!data.exact && (
+            {!data.exact ? (
               <p className="period-warning">
-                O detalhe por grupo e produto usa meses inteiros:{' '}
-                {dateRange(data.period.start, data.period.end)}.
+                As vendas por dia deste período ainda não foram extraídas. O detalhe usa meses
+                inteiros: {dateRange(data.period.start, data.period.end)}.
               </p>
+            ) : (
+              data.period.end < data.requested.end && (
+                <p className="period-warning">
+                  O detalhe por grupo e produto vai até o último dia fechado no ERP:{' '}
+                  {dateRange(data.period.start, data.period.end)}.
+                </p>
+              )
             )}
           </section>
           <VerticalStoreComparison scope={scope} />
@@ -216,12 +244,28 @@ export function VerticalView({
             <>
               <section className="panel">
                 <div className="panel-heading">
-                  <h2>Curva ABC por {singular.toLowerCase()}</h2>
+                  <PanelTitle title={`Curva ABC por ${singular.toLowerCase()}`}>
+                    Ordena os itens da maior para a menor venda e soma as participações. Classe A:
+                    itens que formam os primeiros {data.thresholds.a}% das vendas. Classe B: até{' '}
+                    {data.thresholds.b}%. Classe C: o restante. Lucro bruto = vendas − custo de
+                    reposição. Margem = lucro bruto ÷ vendas. Grupo, subgrupo e produto seguem o
+                    cadastro atual do ERP: um produto que mudou de seção depois da venda aparece na
+                    seção nova, e a soma dos grupos pode diferir um pouco do valor da seção.
+                  </PanelTitle>
                   <div className="report-actions">
-                    {data.level !== 'product' && (
-                      <Button variant="outline" onClick={() => update({ view: 'products' })}>
-                        Ver produtos
-                      </Button>
+                    {views.length > 1 && (
+                      <div className="report-toggle" role="group" aria-label="Mostrar por">
+                        {views.map(([level, view, label], i) => (
+                          <button
+                            key={level}
+                            type="button"
+                            aria-pressed={data.level === level}
+                            onClick={() => update({ view: i ? view : '', q: '', abc: '' })}
+                          >
+                            {label}
+                          </button>
+                        ))}
+                      </div>
                     )}
                     <a
                       className="button button-outline"
@@ -274,32 +318,24 @@ export function VerticalView({
                   <table className="report-table">
                     <thead>
                       <tr>
-                        {[
-                          singular,
-                          'Classe',
-                          'Vendas',
-                          'Participação',
-                          'Acumulado',
-                          ...(data.level === 'product' ? ['Quantidade'] : []),
-                          'Lucro bruto',
-                          'Participação no lucro',
-                          'Margem',
-                        ].map((label) => (
-                          <th key={label} scope="col">
-                            {label}
-                          </th>
-                        ))}
+                        <Col text>{singular}</Col>
+                        <Col text>Classe</Col>
+                        <Col unit="currency">Vendas</Col>
+                        <Col>Participação</Col>
+                        <Col>Acumulado</Col>
+                        {data.level === 'product' && <Col>Quantidade</Col>}
+                        <Col unit="currency">Lucro bruto</Col>
+                        <Col>Participação no lucro</Col>
+                        <Col>Margem</Col>
                       </tr>
                     </thead>
                     <tbody>
                       {data.rows.map((row) => (
                         <tr key={row.id}>
                           <th scope="row">
-                            {data.level === 'product' || Number(row.id) < 0 ? (
-                              <>
-                                {row.name}
-                                {data.level === 'product' && <small>{row.id}</small>}
-                              </>
+                            {data.level === 'product' ||
+                            Math.min(row.sectionId, row.groupId ?? 0, row.subgroupId ?? 0) < 0 ? (
+                              row.name
                             ) : (
                               <button
                                 type="button"
@@ -308,36 +344,41 @@ export function VerticalView({
                                   update({
                                     q: '',
                                     abc: '',
-                                    [data.level]: row.id,
+                                    view: '',
+                                    section: String(row.sectionId),
+                                    group: row.groupId === null ? '' : String(row.groupId),
+                                    subgroup: row.subgroupId === null ? '' : String(row.subgroupId),
                                   })
                                 }
                               >
                                 {row.name}
                               </button>
                             )}
+                            {(data.level === 'product' || row.place) && (
+                              <small>
+                                {[data.level === 'product' && row.id, row.place]
+                                  .filter(Boolean)
+                                  .join(' · ')}
+                              </small>
+                            )}
                           </th>
-                          <td>{row.abc}</td>
-                          <td>{brl(row.sales)}</td>
-                          <td>
-                            <span className="share-cell">
-                              <span
-                                className="share-bar"
-                                style={{
-                                  width: `${Math.max(0, Math.min(100, Number(row.share)))}%`,
-                                }}
-                              />
-                              {pct(row.share)}
+                          <td className="text-cell">
+                            <span className="abc-class" data-class={row.abc}>
+                              {row.abc}
                             </span>
                           </td>
-                          <td>{pct(row.cumulative)}</td>
+                          <Num>{brl(row.sales)}</Num>
+                          <ShareCell share={row.share}>{pct(row.share)}</ShareCell>
+                          <Num className="secondary">{pct(row.cumulative)}</Num>
                           {data.level === 'product' && (
                             <td>
-                              {quantityValue(row.quantity)} {row.unit}
+                              {quantityValue(row.quantity)}{' '}
+                              <small className="unit-mark">{row.unit}</small>
                             </td>
                           )}
-                          <td>{brl(row.profit)}</td>
-                          <td>{pct(row.profitShare)}</td>
-                          <td>{pct(row.margin)}</td>
+                          <Num>{brl(row.profit)}</Num>
+                          <Num className="secondary">{pct(row.profitShare)}</Num>
+                          <Num>{pct(row.margin)}</Num>
                         </tr>
                       ))}
                     </tbody>
@@ -346,13 +387,13 @@ export function VerticalView({
                         <tr>
                           <th scope="row">Total</th>
                           <td />
-                          <td>{brl(data.total)}</td>
+                          <Num>{brl(data.total)}</Num>
                           <td>{pct('100')}</td>
                           <td />
                           {data.level === 'product' && <td />}
-                          <td>{brl(data.profit)}</td>
+                          <Num>{brl(data.profit)}</Num>
                           <td>{data.profit === null ? 'Indisponível' : pct('100')}</td>
-                          <td />
+                          <Num>{pct(ratio(data.profit, data.total))}</Num>
                         </tr>
                       </tfoot>
                     )}
@@ -382,7 +423,11 @@ export function VerticalView({
               </section>
               <div className="analytics-pair">
                 <section className="panel">
-                  <h2>Pareto {data.itemCount > 20 && 'dos 20 maiores'}</h2>
+                  <PanelTitle title={data.itemCount > 20 ? 'Pareto dos 20 maiores' : 'Pareto'}>
+                    As barras mostram quanto cada item vende, em ordem. A linha soma as barras da
+                    esquerda para a direita. Se ela sobe rápido, poucos itens concentram a maior
+                    parte das vendas. Exemplo: 53% + 15% + 13% = 81% nos três primeiros.
+                  </PanelTitle>
                   <AnalyticsChart
                     {...pareto}
                     axis="ordered"
@@ -396,7 +441,10 @@ export function VerticalView({
                   />
                 </section>
                 <section className="panel">
-                  <h2>Distribuição das classes</h2>
+                  <PanelTitle title="Distribuição das classes">
+                    Compara, em cada classe, a parte dos itens com a parte das vendas. O comum é a
+                    classe A ter poucos itens e muitas vendas, e a classe C, o contrário.
+                  </PanelTitle>
                   <AnalyticsChart
                     {...distribution}
                     axis="ordered"
@@ -419,7 +467,11 @@ export function VerticalView({
           )}
           {history.series.length > 0 && (
             <section className="panel">
-              <h2>Participação histórica das maiores seções</h2>
+              <PanelTitle title="Participação histórica das maiores seções">
+                Vendas da seção ÷ vendas de todas as seções, mês a mês, para as quatro maiores do
+                último mês. Uma linha que cai indica perda de peso no total, mesmo que as vendas da
+                seção tenham crescido em reais.
+              </PanelTitle>
               <AnalyticsChart
                 {...history}
                 unit="percentage"
@@ -430,7 +482,10 @@ export function VerticalView({
           )}
           {data.stores.length > 0 && data.storeIds.length > 1 && (
             <section className="panel">
-              <h2>Participação das seções em cada loja</h2>
+              <PanelTitle title="Participação das seções em cada loja">
+                Vendas da seção na loja ÷ vendas totais da mesma loja. Cada coluna soma 100%, o que
+                permite comparar o perfil de lojas de tamanhos diferentes.
+              </PanelTitle>
               <ShareTable
                 columns={data.storeIds.map((id) => `Loja ${id}`)}
                 rows={data.stores.map((row) => ({
@@ -473,7 +528,7 @@ function ShareTable({
             <tr key={row.id}>
               <th scope="row">{row.name}</th>
               {row.shares.map((share, i) => (
-                <td key={columns[i]}>{pct(share)}</td>
+                <Num key={columns[i]}>{pct(share)}</Num>
               ))}
             </tr>
           ))}
@@ -487,7 +542,10 @@ function StatementTable({ data }: { data: NonNullable<Reading['statement']> }) {
   const reasons = { open: 'mês aberto', closed: 'com lançamentos de encerramento' } as const;
   return (
     <section className="panel">
-      <h2>Resultado sobre a receita líquida</h2>
+      <PanelTitle title="Resultado sobre a receita líquida">
+        Divide cada linha do resultado contábil pela receita líquida. Exemplo: um CMV de 70%
+        significa que, de cada R$ 100,00 de receita líquida, R$ 70,00 pagaram a mercadoria.
+      </PanelTitle>
       {data.lines ? (
         <>
           <p className="muted">
@@ -509,7 +567,7 @@ function StatementTable({ data }: { data: NonNullable<Reading['statement']> }) {
               <thead>
                 <tr>
                   <th scope="col">Linha</th>
-                  <th scope="col">Valor</th>
+                  <Col unit="currency">Valor</Col>
                   <th scope="col">Sobre a receita líquida</th>
                 </tr>
               </thead>
@@ -517,8 +575,8 @@ function StatementTable({ data }: { data: NonNullable<Reading['statement']> }) {
                 {data.lines.map((row) => (
                   <tr key={row.key} className={row.total ? 'statement-total' : undefined}>
                     <th scope="row">{row.name}</th>
-                    <td>{brl(row.value)}</td>
-                    <td>{pct(row.share)}</td>
+                    <Num>{brl(row.value)}</Num>
+                    <Num>{pct(row.share)}</Num>
                   </tr>
                 ))}
               </tbody>

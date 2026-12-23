@@ -52,6 +52,7 @@ import { EmptyState, Loading } from './ui/feedback';
 import { ThemeToggle, useDark } from './ui/theme';
 import { writeReportFilters } from './report-filters';
 import { monthLabel } from './analytics-format';
+import { Col, Num } from './ui/table';
 const analytics = ['ciclo', 'giro', 'liquidez', 'horizontal', 'vertical'];
 const nav = [
   {
@@ -887,12 +888,12 @@ function DrePanel({ month, store }: { month: string; store: string }) {
           <span className="chip pending">Em conciliação</span>
         </div>
         <div className="table-scroll">
-          <table>
+          <table className="report-table">
             <thead>
               <tr>
-                <th>Linha</th>
-                <th>Valor</th>
-                <th>Origem e condição</th>
+                <Col text>Linha</Col>
+                <Col unit="currency">Valor</Col>
+                <Col text>Origem e condição</Col>
               </tr>
             </thead>
             <tbody>
@@ -917,9 +918,9 @@ function DrePanel({ month, store }: { month: string; store: string }) {
                 ['Resultado líquido gerencial', null, 'Apuração incompleta'],
               ].map(([name, value, origin]) => (
                 <tr key={name}>
-                  <td>{name}</td>
-                  <td>{brl(value)}</td>
-                  <td className="muted">{origin}</td>
+                  <th scope="row">{name}</th>
+                  <Num>{brl(value)}</Num>
+                  <td className="text-cell muted">{origin}</td>
                 </tr>
               ))}
             </tbody>

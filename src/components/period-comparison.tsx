@@ -6,6 +6,7 @@ import { variation } from '@/domain/financial';
 import { AnalyticsChart } from './analytics-chart';
 import { formatUnit, signed, type Unit } from './analytics-format';
 import type { Measure } from './analytics-ui';
+import { Col, Num, UnitMark } from './ui/table';
 
 export type ComparisonRow = {
   name: string;
@@ -240,9 +241,9 @@ export function PeriodCharts({
               <tr>
                 {['Indicador', ...(split ? ['Loja'] : []), ...labels, 'Diferença', 'Variação'].map(
                   (label) => (
-                    <th key={label} scope="col">
+                    <Col key={label} text={label === 'Indicador' || label === 'Loja'}>
                       {label}
-                    </th>
+                    </Col>
                   ),
                 )}
               </tr>
@@ -250,12 +251,15 @@ export function PeriodCharts({
             <tbody>
               {lines.map((row, i) => (
                 <tr key={i}>
-                  <th scope="row">{row.name}</th>
-                  {split && <td>{row.store}</td>}
-                  <td>{formatUnit(row.unit, row.first)}</td>
-                  <td>{formatUnit(row.unit, row.second)}</td>
-                  <td>{change(row)}</td>
-                  <td>{relative(row)}</td>
+                  <th scope="row">
+                    {row.name}
+                    <UnitMark unit={row.unit} />
+                  </th>
+                  {split && <td className="text-cell">{row.store}</td>}
+                  <Num>{formatUnit(row.unit, row.first)}</Num>
+                  <Num>{formatUnit(row.unit, row.second)}</Num>
+                  <Num>{change(row)}</Num>
+                  <Num>{relative(row)}</Num>
                 </tr>
               ))}
             </tbody>

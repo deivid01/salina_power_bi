@@ -21,6 +21,9 @@ import { PeriodCharts, storeRows, type ComparisonRow } from './period-comparison
 import { ReportFallback, ReportFallbackInline } from './ui/feedback';
 import { useReport, type DemandRange } from './use-report';
 import { Button } from './ui/button';
+import { Col, Num } from './ui/table';
+import { PanelTitle } from './ui/panel-title';
+import { quantityValue } from './analytics-format';
 
 type Reading = Omit<
   Awaited<ReturnType<typeof lossReport>>,
@@ -119,7 +122,11 @@ export function LossView({
         <>
           <section className="panel sales-primary">
             <div className="panel-heading">
-              <h2>Quebras no período</h2>
+              <PanelTitle title="Quebras no período">
+                Quebra visível é a perda que a loja identificou e lançou com código de quebra.
+                Quebra invisível é a diferença encontrada no inventário. As duas são valorizadas a
+                custo de reposição. Percentual = quebra ÷ vendas do mesmo recorte.
+              </PanelTitle>
               <CoverageNote missing={data.missingCount} update={data.lastUpdate} error={error} />
             </div>
             <dl
@@ -159,7 +166,11 @@ export function LossView({
           </section>
           <section className="panel">
             <div className="panel-heading">
-              <h2>{accumulated ? 'Quebras acumuladas' : 'Quebras diárias'}</h2>
+              <PanelTitle title={accumulated ? 'Quebras acumuladas' : 'Quebras diárias'}>
+                Custo de reposição dos ajustes de estoque lançados em cada dia, separado entre
+                quebra visível e invisível. Um pico isolado de quebra invisível costuma ser o dia do
+                inventário.
+              </PanelTitle>
               <ChartMode
                 label="Quebras"
                 accumulated={accumulated}
@@ -195,15 +206,18 @@ export function LossView({
           <LossPeriodComparison store={store} section={safeSection} types={types} dark={dark} />
           {data.targets.length > 0 && (
             <section className="panel">
-              <h2>Quebras frente às metas da operação</h2>
+              <PanelTitle title="Quebras frente às metas da operação">
+                Realizado = quebra ÷ vendas do período. A meta é o percentual máximo cadastrado para
+                o mês. Realizado acima da meta indica quebra maior que a aceita.
+              </PanelTitle>
               <div className="table-wrap">
                 <table className="report-table">
                   <thead>
                     <tr>
-                      <th>Loja</th>
-                      <th className="text-cell">Tipo</th>
-                      <th>Realizado no período</th>
-                      <th>Meta mensal</th>
+                      <Col text>Loja</Col>
+                      <Col text>Tipo</Col>
+                      <Col>Realizado no período</Col>
+                      <Col>Meta mensal</Col>
                     </tr>
                   </thead>
                   <tbody>
@@ -213,8 +227,8 @@ export function LossView({
                         <td className="text-cell">
                           {row.type === 'visible' ? 'Visível' : 'Invisível'}
                         </td>
-                        <td>{pct(row.actual)}</td>
-                        <td>{pct(row.target)}</td>
+                        <Num>{pct(row.actual)}</Num>
+                        <Num>{pct(row.target)}</Num>
                       </tr>
                     ))}
                   </tbody>
@@ -224,7 +238,10 @@ export function LossView({
           )}
           <section className="panel">
             <div className="panel-heading">
-              <h2>Quebras por seção</h2>
+              <PanelTitle title="Quebras por seção">
+                Quebra de cada seção a custo de reposição e o percentual sobre as vendas da própria
+                seção. Exemplo: R$ 300,00 de quebra em R$ 10.000,00 de vendas são 3,00%.
+              </PanelTitle>
               <button
                 className="button button-outline"
                 type="button"
@@ -237,17 +254,24 @@ export function LossView({
             {showSections && (
               <LossTable
                 types={types}
-                data={data.sections.map((s) => ({
-                  ...s,
-                  name:
-                    me.sections.find((r) => r.id === s.sectionId)?.name ?? 'Sem seção identificada',
-                }))}
+                data={data.sections
+                  .map((s) => ({
+                    ...s,
+                    name:
+                      me.sections.find((r) => r.id === s.sectionId)?.name ??
+                      'Sem seção identificada',
+                  }))
+                  .sort((a, b) => total(b) - total(a))}
               />
             )}
           </section>
           <section className="panel">
             <div className="panel-heading">
-              <h2>Produtos com ajuste</h2>
+              <PanelTitle title="Produtos com ajuste">
+                Lista os ajustes de estoque por produto e código de ajuste. O sinal negativo indica
+                saída. Valor sem imposto, custo médio e reposição multiplicam a quantidade pelo
+                custo correspondente. O preço de venda usa o preço vigente na loja.
+              </PanelTitle>
               <div className="report-actions">
                 {data.complete && (
                   <>
@@ -305,30 +329,14 @@ export function LossView({
                 <table className="report-table">
                   <thead>
                     <tr>
-                      {[
-                        'Código',
-                        'Produto',
-                        'Seção',
-                        'Tipo e ajuste',
-                        'Quantidade ajustada',
-                        'Unidade',
-                        'Valor sem imposto',
-                        'Custo médio',
-                        'Reposição',
-                        'Preço de venda',
-                      ].map((label) => (
-                        <th
-                          key={label}
-                          scope="col"
-                          className={
-                            ['Produto', 'Seção', 'Tipo e ajuste', 'Unidade'].includes(label)
-                              ? 'text-cell'
-                              : undefined
-                          }
-                        >
-                          {label}
-                        </th>
-                      ))}
+                      <Col text>Código</Col>
+                      <Col text>Produto</Col>
+                      <Col text>Tipo e ajuste</Col>
+                      <Col>Quantidade ajustada</Col>
+                      <Col unit="currency">Valor sem imposto</Col>
+                      <Col unit="currency">Custo médio</Col>
+                      <Col unit="currency">Reposição</Col>
+                      <Col unit="currency">Preço de venda</Col>
                     </tr>
                   </thead>
                   <tbody>
@@ -351,25 +359,22 @@ export function LossView({
                         </td>
                         <th scope="row" className="product-cell">
                           {row.productName}
+                          <small>
+                            {me.sections.find((s) => s.id === row.sectionId)?.name ??
+                              'Sem seção identificada'}
+                          </small>
                         </th>
-                        <td className="text-cell">
-                          {me.sections.find((s) => s.id === row.sectionId)?.name ?? '—'}
-                        </td>
                         <td className="text-cell">
                           {row.type === 'visible' ? 'Visível' : 'Invisível'} ({row.code})
                         </td>
                         <td>
-                          {row.quantity === null
-                            ? 'Indisponível'
-                            : Number(row.quantity).toLocaleString('pt-BR', {
-                                maximumFractionDigits: 6,
-                              })}
+                          {quantityValue(row.quantity)}{' '}
+                          <span className="unit-mark">{row.unit}</span>
                         </td>
-                        <td className="text-cell">{row.unit ?? '—'}</td>
-                        <td>{brl(row.withoutTax)}</td>
-                        <td>{brl(row.averageCost)}</td>
-                        <td>{brl(row.replacementCost)}</td>
-                        <td>{brl(row.retail)}</td>
+                        <Num>{brl(row.withoutTax)}</Num>
+                        <Num>{brl(row.averageCost)}</Num>
+                        <Num>{brl(row.replacementCost)}</Num>
+                        <Num>{brl(row.retail)}</Num>
                       </tr>
                     ))}
                   </tbody>
@@ -414,6 +419,8 @@ export function LossView({
     </div>
   );
 }
+const total = (row: Pick<LossMeasure, 'visible' | 'invisible'>) =>
+  Number(row.visible.amount ?? 0) + Number(row.invisible.amount ?? 0);
 type LossValues = Omit<LossMeasure, 'name'>;
 type LossMeasure = {
   name: string;
@@ -429,11 +436,11 @@ function LossTable({ data, types }: { data: LossMeasure[]; types: readonly LossT
         <thead>
           <tr>
             <th scope="col">Recorte</th>
-            <th scope="col">Vendas</th>
+            <Col unit="currency">Vendas</Col>
             {types.map(({ key, label }) => (
               <Fragment key={key}>
-                <th scope="col">{label} (R$)</th>
-                <th scope="col">{label} (%)</th>
+                <Col unit="currency">{label}</Col>
+                <Col>{label} sobre vendas</Col>
               </Fragment>
             ))}
           </tr>
@@ -442,11 +449,11 @@ function LossTable({ data, types }: { data: LossMeasure[]; types: readonly LossT
           {data.map((row) => (
             <tr key={row.name}>
               <th scope="row">{row.name}</th>
-              <td>{brl(row.sales)}</td>
+              <Num>{brl(row.sales)}</Num>
               {types.map(({ key }) => (
                 <Fragment key={key}>
-                  <td>{brl(row[key].amount)}</td>
-                  <td>{pct(row[key].rate)}</td>
+                  <Num>{brl(row[key].amount)}</Num>
+                  <Num>{pct(row[key].rate)}</Num>
                 </Fragment>
               ))}
             </tr>

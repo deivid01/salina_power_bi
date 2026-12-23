@@ -282,7 +282,9 @@ test('comparação de períodos distingue as lojas marcadas', async ({ page }, i
     }
   }
   await panel.getByText('Ver dados em tabela').click();
-  await expect(panel.getByRole('row', { name: /^Vendas (Loja 1|Loja 4|Total) / })).toHaveCount(3);
+  await expect(panel.getByRole('row', { name: /^Vendas R\$ (Loja 1|Loja 4|Total) / })).toHaveCount(
+    3,
+  );
   await capture(page, 'comparacao-periodos-lojas', info.project.name);
   for (let turn = 0; turn < 2; turn++) {
     await view.getByRole('button', { name: 'Total' }).click();

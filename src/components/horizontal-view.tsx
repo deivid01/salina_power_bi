@@ -25,6 +25,8 @@ import {
 import { Button } from './ui/button';
 import { ReportFallback } from './ui/feedback';
 import { useReport } from './use-report';
+import { Col, Num, UnitMark } from './ui/table';
+import { PanelTitle } from './ui/panel-title';
 
 type Reading = Serialized<Awaited<ReturnType<typeof horizontalReport>>>;
 type Row = Reading['indicators'][number];
@@ -141,9 +143,11 @@ export function HorizontalView({
         <>
           <section className="panel sales-primary">
             <div className="panel-heading">
-              <h2>
-                {comparisonName} sobre {baseName}
-              </h2>
+              <PanelTitle title={`${comparisonName} sobre ${baseName}`}>
+                Variação = (comparação − base) ÷ base. Percentuais, como a margem, variam em pontos
+                percentuais. Base 100 trata o período base como 100: 108 significa aumento de 8%.
+                Com base zero ou negativa, a variação em percentual não é calculada.
+              </PanelTitle>
               <DataStatus missing={data.missing} update={data.lastUpdate} error={error} />
             </div>
             <PeriodWarnings data={data} />
@@ -165,18 +169,19 @@ export function HorizontalView({
                     <tr key={row.key}>
                       <th scope="row" title={definitions[row.key]}>
                         {row.name}
+                        <UnitMark unit={row.unit} />
                       </th>
-                      <td>{row.base === null ? '—' : formatUnit(row.unit, row.base)}</td>
-                      <td>
+                      <Num>{row.base === null ? '—' : formatUnit(row.unit, row.base)}</Num>
+                      <Num>
                         {row.comparison === null ? '—' : formatUnit(row.unit, row.comparison)}
-                      </td>
-                      <td>
+                      </Num>
+                      <Num>
                         {row.points !== null
                           ? signed('points', row.points)
                           : row.absolute === null
                             ? '—'
                             : signed(row.unit, row.absolute)}
-                      </td>
+                      </Num>
                       <td>
                         {row.percentage !== null ? (
                           signed('percentage', row.percentage)
@@ -196,7 +201,10 @@ export function HorizontalView({
           </section>
           {money.length > 0 && (
             <section className="panel">
-              <h2>Valores lado a lado</h2>
+              <PanelTitle title="Valores lado a lado">
+                Compara, em reais, os indicadores dos dois períodos. A barra cinza é o período base
+                e a azul, o período de comparação.
+              </PanelTitle>
               <AnalyticsChart
                 {...sideBySide}
                 axis="nominal"
@@ -209,7 +217,10 @@ export function HorizontalView({
           )}
           <section className="panel">
             <div className="panel-heading">
-              <h2>Histórico, seções e lojas</h2>
+              <PanelTitle title="Histórico, seções e lojas">
+                Detalha o indicador escolhido ao lado: a evolução em 12 meses, a comparação por loja
+                e, para parte dos indicadores, por seção.
+              </PanelTitle>
               <label className="table-search">
                 Indicador
                 <select
@@ -373,9 +384,9 @@ function Breakdown({
           <thead>
             <tr>
               <th scope="col">{title === 'Por loja' ? 'Loja' : 'Seção'}</th>
-              <th scope="col">Base</th>
-              <th scope="col">Comparação</th>
-              <th scope="col">Diferença</th>
+              <Col unit={unit}>Base</Col>
+              <Col unit={unit}>Comparação</Col>
+              <Col unit={unit}>Diferença</Col>
               <th scope="col">Variação</th>
             </tr>
           </thead>
@@ -383,13 +394,13 @@ function Breakdown({
             {items.map(({ id, name, value }) => (
               <tr key={id}>
                 <th scope="row">{name}</th>
-                <td>{formatUnit(unit, value.base)}</td>
-                <td>{formatUnit(unit, value.comparison)}</td>
-                <td>
+                <Num>{formatUnit(unit, value.base)}</Num>
+                <Num>{formatUnit(unit, value.comparison)}</Num>
+                <Num>
                   {value.points !== null
                     ? signed('points', value.points)
                     : signed(unit, value.absolute)}
-                </td>
+                </Num>
                 <td>
                   {value.points !== null
                     ? pointValue(value.points)

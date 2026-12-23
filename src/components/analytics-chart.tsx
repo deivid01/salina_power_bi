@@ -15,6 +15,7 @@ import { pct } from './api';
 import { formatUnit, type Unit } from './analytics-format';
 import { barHeight, chartOption, seriesColor, sliceColor, type ChartData } from './chart-option';
 import { ChartTypeToggle } from './chart-type-toggle';
+import { Col, Num } from './ui/table';
 
 registerCharts([
   BarChart,
@@ -156,9 +157,9 @@ export function AnalyticsChart({
                 <tr>
                   <th scope="col">Referência</th>
                   {series.map((item) => (
-                    <th key={item.name} scope="col">
+                    <Col key={item.name} unit={unit}>
                       {item.name}
-                    </th>
+                    </Col>
                   ))}
                 </tr>
               </thead>
@@ -167,7 +168,7 @@ export function AnalyticsChart({
                   <tr key={category + i}>
                     <th scope="row">{category}</th>
                     {series.map((item) => (
-                      <td key={item.name}>{formatUnit(unit, item.values[i])}</td>
+                      <Num key={item.name}>{formatUnit(unit, item.values[i])}</Num>
                     ))}
                   </tr>
                 ))}

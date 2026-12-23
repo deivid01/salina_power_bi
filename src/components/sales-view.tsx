@@ -24,6 +24,8 @@ import { SectionPerformance, type SectionMeasure } from './section-performance';
 import { ReportFallback, ReportFallbackInline } from './ui/feedback';
 import { useReport } from './use-report';
 import { TargetProgressPanel } from './sales-target-panel';
+import { Col, Num } from './ui/table';
+import { PanelTitle } from './ui/panel-title';
 
 export type SalesReport = Awaited<ReturnType<typeof salesReport>>;
 type Reading = Omit<SalesReport, 'lastUpdate' | 'oldestUpdate' | 'lastCompleteExtraction'> & {
@@ -158,10 +160,12 @@ export function SalesView({
   );
   const sectionRows = useMemo(
     () =>
-      data?.sections.map((row) => ({
-        name: me.sections.find((s) => s.id === row.sectionId)?.name ?? 'Sem seção identificada',
-        ...row,
-      })) ?? [],
+      data?.sections
+        .map((row) => ({
+          name: me.sections.find((s) => s.id === row.sectionId)?.name ?? 'Sem seção identificada',
+          ...row,
+        }))
+        .sort((a, b) => Number(b.sales ?? 0) - Number(a.sales ?? 0)) ?? [],
     [data, me.sections],
   );
   const today = localDay();
@@ -192,7 +196,10 @@ export function SalesView({
           </section>
           <section className="panel report-trend">
             <div className="panel-heading">
-              <h2>{accumulated ? 'Vendas acumuladas' : 'Vendas diárias'}</h2>
+              <PanelTitle title={accumulated ? 'Vendas acumuladas' : 'Vendas diárias'}>
+                Vendas do PDV e do balcão em cada dia do período, sem cupons cancelados e sem a
+                seção de brindes. O último dia pode estar em andamento.
+              </PanelTitle>
               <ChartMode accumulated={accumulated} setAccumulated={setAccumulated} />
             </div>
             <SalesChart
@@ -217,15 +224,17 @@ export function SalesView({
                 <table className="report-table">
                   <thead>
                     <tr>
-                      <th>Data</th>
-                      <th>{accumulated ? 'Vendas acumuladas' : 'Vendas diárias'}</th>
+                      <Col text>Data</Col>
+                      <Col unit="currency">
+                        {accumulated ? 'Vendas acumuladas' : 'Vendas diárias'}
+                      </Col>
                     </tr>
                   </thead>
                   <tbody>
                     {data.daily.map((row) => (
                       <tr key={row.date}>
                         <th scope="row">{dateRange(row.date, row.date)}</th>
-                        <td>{brl(accumulated ? row.accumulated : row.sales)}</td>
+                        <Num>{brl(accumulated ? row.accumulated : row.sales)}</Num>
                       </tr>
                     ))}
                   </tbody>
@@ -244,7 +253,10 @@ export function SalesView({
           />
           <section className="panel">
             <div className="panel-heading">
-              <h2>Desempenho por seção</h2>
+              <PanelTitle title="Desempenho por seção">
+                Compara as seções pela medida escolhida. Lucro bruto = vendas − custo de reposição.
+                Margem e markdown = lucro bruto ÷ vendas. Markup = lucro bruto ÷ custo de reposição.
+              </PanelTitle>
               <button
                 className="button button-outline"
                 type="button"
@@ -323,9 +335,9 @@ function CommercialTable({ rows }: { rows: CommercialRow[] }) {
           <tr>
             <th scope="col">Recorte</th>
             {kpis.map(([key, label]) => (
-              <th scope="col" key={key}>
+              <Col key={key} unit={commercialUnit(key)}>
                 {label}
-              </th>
+              </Col>
             ))}
           </tr>
         </thead>
@@ -334,7 +346,7 @@ function CommercialTable({ rows }: { rows: CommercialRow[] }) {
             <tr key={row.name}>
               <th scope="row">{row.name}</th>
               {kpis.map(([key]) => (
-                <td key={key}>{commercialValue(key, row[key])}</td>
+                <Num key={key}>{commercialValue(key, row[key])}</Num>
               ))}
             </tr>
           ))}

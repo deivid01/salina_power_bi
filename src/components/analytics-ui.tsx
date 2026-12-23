@@ -1,12 +1,13 @@
 'use client';
 
-import { Info } from 'lucide-react';
 import { minus, negativeStockEffect } from '@/domain/finance';
 import { monthWindow } from '@/domain/sales-targets';
 import { brl, pct, timestamp, unavailable as noValue } from './api';
 import { dayValue, formatUnit, monthLabel, signed, type Unit } from './analytics-format';
 import { brazilianDay, dateRange } from './report-filters';
 import type { DemandRange } from './use-report';
+import { Col, Num, UnitMark } from './ui/table';
+import { Help, PanelTitle } from './ui/panel-title';
 
 type Period = { start: string; end: string };
 export type Serialized<T> = T extends Date
@@ -36,12 +37,7 @@ export function Metric({
     <div className={lead ? 'sales-lead' : undefined}>
       <dt>
         {label}
-        <details className="metric-help" name="explicacao">
-          <summary aria-label={'Como é calculado: ' + label}>
-            <Info size={15} />
-          </summary>
-          <p>{help}</p>
-        </details>
+        <Help label={'Como é calculado: ' + label}>{help}</Help>
       </dt>
       <dd className={value === noValue || value === 'Indefinido' ? 'is-empty' : undefined}>
         {value}
@@ -122,11 +118,14 @@ export function MeasureTable<T>({
             );
             return (
               <tr key={measure.name}>
-                <th scope="row">{measure.name}</th>
+                <th scope="row">
+                  {measure.name}
+                  <UnitMark unit={measure.unit} />
+                </th>
                 {values.map((value, i) => (
-                  <td key={columns[i].name}>
+                  <Num key={columns[i].name}>
                     {columns[i].data ? formatUnit(measure.unit, value) : 'Indisponível'}
-                  </td>
+                  </Num>
                 ))}
               </tr>
             );
@@ -163,14 +162,17 @@ export function TargetTable({
   if (!rows.length) return null;
   return (
     <section className="panel">
-      <h2>Realizado e metas</h2>
+      <PanelTitle title="Realizado e metas">
+        Compara o valor do período com a meta cadastrada em Metas da operação. Diferença = realizado
+        − meta.
+      </PanelTitle>
       <div className="table-wrap">
         <table className="report-table">
           <thead>
             <tr>
               <th scope="col">Indicador</th>
-              <th scope="col">Loja</th>
-              {scope && <th scope="col">Seção</th>}
+              <Col text>Loja</Col>
+              {scope && <Col text>Seção</Col>}
               <th scope="col">Realizado</th>
               <th scope="col">Meta</th>
               <th scope="col">Diferença</th>
@@ -179,12 +181,15 @@ export function TargetTable({
           <tbody>
             {rows.map((row) => (
               <tr key={row.id}>
-                <th scope="row">{row.name}</th>
-                <td>Loja {row.storeId}</td>
-                {scope && <td>{scope(row)}</td>}
-                <td>{formatUnit(unit(row), row.actual)}</td>
-                <td>{formatUnit(unit(row), row.target)}</td>
-                <td>{signed(unit(row), minus(row.actual, row.target))}</td>
+                <th scope="row">
+                  {row.name}
+                  <UnitMark unit={unit(row)} />
+                </th>
+                <td className="text-cell">Loja {row.storeId}</td>
+                {scope && <td className="text-cell">{scope(row)}</td>}
+                <Num>{formatUnit(unit(row), row.actual)}</Num>
+                <Num>{formatUnit(unit(row), row.target)}</Num>
+                <Num>{signed(unit(row), minus(row.actual, row.target))}</Num>
               </tr>
             ))}
           </tbody>

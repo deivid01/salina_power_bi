@@ -9,6 +9,7 @@ import {
 import { Button } from './ui/button';
 import { brl } from './api';
 import type { Me, Expense } from './types';
+import { Col, Num } from './ui/table';
 import { singleStore } from '@/domain/filters';
 export const expenseCategories = [
   'Folha de pagamento',
@@ -256,20 +257,20 @@ export function ExpenseCoreFields({ me, form }: { me: Me; form: UseFormReturn<Ex
             )}
             {preview && (
               <div className="table-scroll">
-                <table>
+                <table className="report-table">
                   <thead>
                     <tr>
-                      <th>Loja</th>
-                      <th>Centro de custo</th>
-                      <th>Parcela</th>
+                      <Col text>Loja</Col>
+                      <Col text>Centro de custo</Col>
+                      <Col unit="currency">Parcela</Col>
                     </tr>
                   </thead>
                   <tbody>
                     {preview.map((p) => (
                       <tr key={`${p.storeId}:${p.costCenter}`}>
                         <td>Loja {p.storeId}</td>
-                        <td>{p.costCenter}</td>
-                        <td>{brl(p.amount)}</td>
+                        <td className="text-cell">{p.costCenter}</td>
+                        <Num>{brl(p.amount)}</Num>
                       </tr>
                     ))}
                   </tbody>

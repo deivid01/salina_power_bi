@@ -6,10 +6,29 @@ import {
   getSortedRowModel,
   getPaginationRowModel,
   flexRender,
+  type Cell,
   type ColumnDef,
+  type RowData,
   type SortingState,
 } from '@tanstack/react-table';
+import type { Unit } from './analytics-format';
 import { Button } from './ui/button';
+import { UnitMark, Value } from './ui/table';
+
+declare module '@tanstack/react-table' {
+  // Coluna com unidade é numérica: alinha à direita e mostra a unidade só no cabeçalho.
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  interface ColumnMeta<TData extends RowData, TValue> {
+    unit?: Unit;
+    numeric?: boolean;
+  }
+}
+const numeric = <T,>({ meta }: ColumnDef<T>) => Boolean(meta?.unit || meta?.numeric);
+function content<T>(cell: Cell<T, unknown>) {
+  const render = cell.column.columnDef.cell;
+  const value = typeof render === 'function' ? render(cell.getContext()) : render;
+  return typeof value === 'string' ? <Value>{value}</Value> : value;
+}
 export function DataTable<T>({
   rows,
   columns,
@@ -44,6 +63,7 @@ export function DataTable<T>({
                   <th
                     key={h.id}
                     scope="col"
+                    className={numeric(h.column.columnDef) ? 'num' : undefined}
                     aria-sort={
                       h.column.getIsSorted() === 'asc'
                         ? 'ascending'
@@ -55,6 +75,7 @@ export function DataTable<T>({
                     {h.column.getCanSort() ? (
                       <button className="sort-button" onClick={h.column.getToggleSortingHandler()}>
                         {flexRender(h.column.columnDef.header, h.getContext())}
+                        <UnitMark unit={h.column.columnDef.meta?.unit} />
                         {h.column.getIsSorted() === 'asc'
                           ? ' ↑'
                           : h.column.getIsSorted() === 'desc'
@@ -74,8 +95,11 @@ export function DataTable<T>({
               table.getRowModel().rows.map((row) => (
                 <tr key={row.id}>
                   {row.getVisibleCells().map((cell) => (
-                    <td key={cell.id}>
-                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                    <td
+                      key={cell.id}
+                      className={numeric(cell.column.columnDef) ? 'num' : undefined}
+                    >
+                      {content(cell)}
                     </td>
                   ))}
                 </tr>

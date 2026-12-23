@@ -392,6 +392,15 @@ model ProductMonth {
   @@id([month,storeId,productId])
   @@index([month,sectionId])
 }
+model ProductDaily {
+  storeId Int
+  date String
+  productId String
+  quantity Decimal @db.Decimal(24,6)
+  sales Decimal @db.Decimal(24,6)
+  replacementCost Decimal @db.Decimal(24,6)
+  @@id([storeId,date,productId])
+}
 model ProductGroup {
   sectionId Int
   groupId Int

@@ -15,6 +15,7 @@ import {
   monthlyDatasets,
   monthlySourceVersions,
   openingPartition,
+  productDailyCoverage,
   shiftMonth,
   type MonthlyDataset,
 } from '@/domain/finance';
@@ -35,10 +36,17 @@ export async function syncSettings() {
 export const rollingStart = (today: string) =>
   targetBaselines(today.slice(0, 7)).previousYear.start;
 
-const monthlyCoverage = (dataset: MonthlyDataset) =>
-  db.datasetCoverage.findMany({
+// O estoque de um mês só conta como lido quando as vendas por dia e produto também foram gravadas.
+async function monthlyCoverage(dataset: MonthlyDataset) {
+  const rows = await db.datasetCoverage.findMany({
     where: { dataset, sourceVersion: monthlySourceVersions[dataset] },
   });
+  if (dataset !== 'inventory') return rows;
+  const detail = await db.datasetCoverage.findMany({ where: productDailyCoverage });
+  return rows.filter((row) =>
+    detail.some((item) => item.month === row.month && item.storeId === row.storeId),
+  );
+}
 
 // Alinha o pedido a meses inteiros. Títulos exigem todos os meses entre o pedido e a janela já extraída.
 async function monthlyRequest(input: ReturnType<typeof jobInput.parse>, dataset: MonthlyDataset) {
