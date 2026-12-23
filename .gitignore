@@ -1,0 +1,55 @@
+# Dependências e build
+node_modules/
+.next/
+src/generated/
+*.tsbuildinfo
+
+# Segredos e dados locais
+.env
+.env.*
+!.env.example
+.local/
+data/
+backups/
+*.dump
+
+# Testes e logs
+/coverage/
+test-results/
+playwright-report/
+artifacts/
+*.log
+
+# Editor e sistema
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Instruções locais de agentes
+AGENTS.md
+CLAUDE.md
+.claude/
+
+# Relatórios internos: valores reais, mapa do ERP e detalhes do ambiente
+docs/[0-9]*
+docs/operacao-local.md
+tests/private/
+
+# Scripts de investigação do ERP e evidências de entregas anteriores
+scripts/financial-run2/
+scripts/run6-*
+scripts/run7-*
+scripts/run9/reconcile.ts
+scripts/run9/research.ts
+scripts/*-evidence.*
+scripts/inspect-workbook.py
+scripts/package-source.py
+scripts/prepare-local-env.mjs
+scripts/reconcile-oracle.ts
+scripts/sample-oracle.ts
+scripts/verify-delivery.mjs
+scripts/verify-local-login-run5.mjs
+scripts/reset-local-ti.ts
+scripts/Redefinir-Senha-TI-Local.ps1
+tests/financial/run2.test.ts

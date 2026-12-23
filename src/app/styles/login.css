@@ -1,0 +1,225 @@
+.login-page {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  justify-items: center;
+  min-height: 100svh;
+  padding: 16px 20px 24px;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--bg), var(--surface) 46%, var(--tint));
+}
+.login-page > .icon-button {
+  justify-self: end;
+  width: 46px;
+  height: 46px;
+}
+.login-waves {
+  position: absolute;
+  z-index: -1;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: min(44svh, 420px);
+}
+.login-waves .wave-back {
+  fill: var(--tint-strong);
+}
+.login-waves .wave-front {
+  fill: var(--brand);
+}
+.login-waves .wave-line {
+  fill: none;
+  stroke: #21a9da;
+  stroke-width: 5;
+  vector-effect: non-scaling-stroke;
+}
+.login-content {
+  align-self: center;
+  width: min(100%, 440px);
+  padding-block: 12px 20px;
+}
+.login-panel {
+  padding: 36px 40px 34px;
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+  animation: rise 320ms var(--ease);
+}
+.login-panel > img {
+  display: block;
+  width: 196px;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto 20px;
+  border-radius: var(--radius-md);
+  background: #fff;
+}
+:root[data-theme='dark'] .login-panel > img {
+  width: 220px;
+  padding: 12px;
+}
+.login-panel h1 {
+  margin-bottom: 4px;
+  font-size: 27px;
+  text-align: center;
+}
+.login-panel > p {
+  margin: 0 auto 24px;
+  color: var(--muted);
+  font-size: 15px;
+  text-align: center;
+  text-wrap: balance;
+}
+.login-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.login-form label {
+  margin-bottom: 7px;
+  font-size: 14.5px;
+  font-weight: 600;
+}
+.login-label {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.login-label > span {
+  color: var(--warning);
+  font-size: 13px;
+  font-weight: 600;
+}
+.login-field {
+  position: relative;
+}
+.login-field + .login-label {
+  margin-top: 18px;
+}
+.login-field > svg {
+  position: absolute;
+  top: 50%;
+  left: 15px;
+  color: var(--muted);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.login-field:focus-within > svg {
+  color: var(--accent-text);
+}
+.login-field input {
+  min-height: 52px;
+  padding: 11px 14px 11px 45px;
+  border-radius: 12px;
+  font-size: 16px;
+}
+.login-password input {
+  padding-right: 56px;
+}
+.password-toggle {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted);
+  transition:
+    background-color var(--fast) var(--ease),
+    color var(--fast) var(--ease);
+}
+.password-toggle:hover {
+  background: var(--tint);
+  color: var(--accent-text);
+}
+.login-feedback {
+  display: flex;
+  align-items: center;
+  min-height: 74px;
+  padding: 10px 0;
+}
+.login-feedback .error-message {
+  width: 100%;
+  margin: 0;
+  padding: 8px 14px 8px 42px;
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+.login-feedback .error-message::before {
+  top: 50%;
+  left: 13px;
+  transform: translateY(-50%);
+}
+.login-form .button {
+  width: 100%;
+  min-height: 52px;
+  border-radius: 12px;
+  font-size: 16px;
+}
+.login-help {
+  margin: 20px 0 0;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 13.5px;
+  text-align: center;
+  text-wrap: balance;
+}
+@media (max-width: 600px) {
+  .login-page {
+    padding: 10px 14px 18px;
+  }
+  .login-content {
+    align-self: start;
+    padding-top: 4px;
+  }
+  .login-panel {
+    padding: 28px 22px 24px;
+    border-radius: 20px;
+  }
+  .login-waves {
+    height: 30svh;
+  }
+}
+@media (max-height: 760px) and (min-width: 601px) {
+  .login-panel {
+    padding-block: 26px 24px;
+  }
+  .login-panel > img {
+    margin-bottom: 14px;
+  }
+  .login-panel > p {
+    margin-bottom: 18px;
+  }
+}
+@media (max-width: 360px) {
+  .login-feedback {
+    min-height: 94px;
+  }
+}
+
+/* Primeiro acesso */
+.first-password {
+  margin-top: 22px;
+  text-align: left;
+}
+.first-password form {
+  display: grid;
+  gap: 16px;
+}
+.first-password #new-password-rule {
+  margin: -10px 0 0;
+}
+.first-password .error-message {
+  margin: 0;
+}
+.first-password .form-actions > :last-child {
+  flex: 1;
+}

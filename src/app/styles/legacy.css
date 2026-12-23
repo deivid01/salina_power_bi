@@ -1,0 +1,93 @@
+/* Usado por executive-dashboard.tsx e cash-planner.tsx, que hoje não são abertos por nenhuma rota. */
+.executive-dashboard,
+.cash-planner {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: var(--gap);
+}
+.executive-toolbar,
+.data-status,
+.export-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+}
+.executive-toolbar {
+  justify-content: space-between;
+}
+.main-metrics {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: var(--gap);
+}
+.executive-health {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--gap);
+}
+.health-line,
+.store-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+}
+.store-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  background: var(--tint);
+  color: var(--accent-text);
+}
+.chart-empty {
+  display: grid;
+  place-items: center;
+  height: 300px;
+  color: var(--muted);
+}
+.operational-alerts {
+  padding-left: 20px;
+}
+.cash-fields {
+  padding: 0;
+  border: 0;
+}
+.cash-section {
+  padding: 18px 0;
+  border-top: 1px solid var(--border);
+}
+.product-editor,
+.product-quote {
+  margin-top: 18px;
+  padding: 18px;
+  border-radius: var(--radius-md);
+  background: var(--sunken);
+}
+.movement-editor {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  align-items: end;
+  gap: 14px;
+  padding: 16px 0;
+}
+.cash-metrics {
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  margin-top: 20px;
+}
+@media (max-width: 1100px) {
+  .main-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .dashboard-grid,
+  .executive-health {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -1,0 +1,107 @@
+/* O azul e o ciano vêm da logo. O vermelho fica reservado a erros e exclusões. */
+:root {
+  --brand: #1f4bb0;
+  --brand-hover: #193f97;
+  --brand-press: #143480;
+  --on-brand: #fff;
+  --accent-text: #1f4bb0;
+  --cyan: #0a86b0;
+  --red: #b01e2b;
+
+  --bg: #eef2f8;
+  --surface: #fff;
+  --sunken: #f5f7fb;
+  --text: #14203a;
+  --muted: #54617a;
+  --border: #dfe5ef;
+  --control: #8390a6;
+  --input: #fff;
+  --tint: #e8effc;
+  --tint-strong: #d3e0f8;
+
+  --success: #0d6e4f;
+  --success-bg: #e6f5ee;
+  --warning: #855000;
+  --warning-bg: #fff4dc;
+  --danger: #b01e2b;
+  --danger-bg: #fdecec;
+
+  --shadow-sm: 0 1px 2px rgb(20 40 90 / 0.05), 0 2px 8px -2px rgb(20 40 90 / 0.06);
+  --shadow: 0 1px 2px rgb(20 40 90 / 0.05), 0 10px 28px -10px rgb(20 40 90 / 0.14);
+  --shadow-lg: 0 2px 6px rgb(20 40 90 / 0.06), 0 24px 60px -18px rgb(20 40 90 / 0.3);
+  --scrim: rgb(12 20 40 / 0.5);
+
+  --radius: 16px;
+  --radius-md: 12px;
+  --radius-sm: 10px;
+  --radius-xs: 7px;
+  --control-height: 42px;
+  --gap: 18px;
+  --card: 24px;
+  --page: 28px;
+  --sidebar-width: 264px;
+  --sidebar-inset: 12px;
+  --topbar-height: 64px;
+
+  --fast: 140ms;
+  --ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+  --font-text: 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+  --font-display:
+    'Segoe UI Variable Display', 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+
+  --icon-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  --icon-alert: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7.5v5M12 16.2v.1'/%3E%3C/svg%3E");
+  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2354617a' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  --brand: #3a68d8;
+  --brand-hover: #3560c8;
+  --brand-press: #2d54b2;
+  --accent-text: #9dbcff;
+  --cyan: #4cc4ea;
+  --red: #ff9aa2;
+
+  --bg: #0c1220;
+  --surface: #151d2e;
+  --sunken: #101828;
+  --text: #e8edf7;
+  --muted: #a4b0c7;
+  --border: #283349;
+  --control: #66748f;
+  --input: #101828;
+  --tint: #1f2d4d;
+  --tint-strong: #2a3c66;
+
+  --success: #6fd6ad;
+  --success-bg: #12332a;
+  --warning: #f2c26b;
+  --warning-bg: #33280f;
+  --danger: #ff9aa2;
+  --danger-bg: #3a1a20;
+
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 28px -12px rgb(0 0 0 / 0.55);
+  --shadow-lg: 0 2px 6px rgb(0 0 0 / 0.35), 0 26px 60px -18px rgb(0 0 0 / 0.75);
+  --scrim: rgb(2 5 12 / 0.65);
+  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a4b0c7' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  color-scheme: dark;
+}
+@media (max-width: 1250px) {
+  :root {
+    --sidebar-width: 244px;
+    --page: 22px;
+  }
+}
+@media (max-width: 600px) {
+  :root {
+    --card: 18px;
+    --page: 16px;
+    --gap: 14px;
+  }
+}
+@media (pointer: coarse) {
+  :root {
+    --control-height: 46px;
+  }
+}

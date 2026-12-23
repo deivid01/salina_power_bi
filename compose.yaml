@@ -1,0 +1,48 @@
+name: salina-bi
+services:
+  app:
+    build:
+      context: .
+      target: runtime
+    env_file: .env
+    environment:
+      SESSION_SECURE: "true"
+      ORACLE_MODE: thick
+      ORACLE_CLIENT_LIB_DIR: ""
+    ports:
+      - "127.0.0.1:${APP_PORT:-3001}:3001"
+    volumes:
+      - type: bind
+        source: ${ORACLE_CLIENT_DIR:?Informe ORACLE_CLIENT_DIR com Instant Client Linux 19c x64}
+        target: /opt/oracle/instantclient
+        read_only: true
+    restart: unless-stopped
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/api/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+  worker:
+    profiles: ["operations"]
+    build:
+      context: .
+      target: operations
+    env_file: .env
+    environment:
+      ORACLE_MODE: thick
+      ORACLE_CLIENT_LIB_DIR: ""
+    volumes:
+      - type: bind
+        source: ${ORACLE_CLIENT_DIR:?Informe ORACLE_CLIENT_DIR}
+        target: /opt/oracle/instantclient
+        read_only: true
+    restart: unless-stopped
+    init: true

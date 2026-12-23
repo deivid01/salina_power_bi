@@ -1,0 +1,7 @@
+next-env.d.ts
+src/generated/
+.next/
+.local/
+node_modules/
+data/private/
+artifacts/
