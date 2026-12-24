@@ -66,7 +66,33 @@ sudo systemctl restart salina-bi-web
 
 A cópia da configuração anterior do nginx e do `.env` fica em `/var/backups/salina-bi-proxy/<data>`, legível somente pelo root.
 
-**HTTPS:** como o servidor usa IP privado, o certificado precisa ser validado por DNS (DNS-01). Depois, acrescente a porta 443 ao site, inclua `https://bi.salina.com.br` em `APP_ALLOWED_ORIGINS` e defina `SESSION_SECURE=true`. A partir daí, o acesso por HTTP deixa de manter a sessão aberta.
+## HTTPS
+
+Como o painel só existe na rede interna, o Let's Encrypt não consegue acessá-lo. A posse do endereço é comprovada por um registro TXT temporário em `_acme-challenge.bi.salina.com.br`, criado e removido pela API do cPanel.
+
+Instalar ou atualizar os arquivos:
+
+```bash
+sudo install -D -m 644 infra/ubuntu/salina-bi-dns.mjs /usr/local/lib/salina-bi/dns.mjs
+sudo install -m 644 infra/ubuntu/nginx-salina-bi-https.conf /usr/local/lib/salina-bi/nginx-https.conf
+sudo install -m 750 infra/ubuntu/salina-bi-https.sh /usr/local/sbin/salina-bi-https
+```
+
+Ligar o HTTPS: crie um token em **cPanel > Segurança > Gerenciar tokens de API** e execute `sudo salina-bi-https`. O comando pede o usuário e o token, ensaia a emissão, emite o certificado, troca o site do nginx, ajusta `/etc/salina-bi.env` e testa a renovação. Se o painel não responder em HTTPS, a configuração anterior volta sozinha.
+
+- **Depois da troca:** `http://bi.salina.com.br` leva ao HTTPS. Entrar por `http://IP_DO_SERVIDOR:3010` deixa de funcionar, porque a sessão passa a exigir HTTPS.
+- **Token:** fica em `/etc/salina-bi-cpanel.env`, legível somente pelo root. Ele dá acesso à conta de hospedagem, não só ao DNS; não o copie para outro lugar.
+- **Renovação:** feita pelo `certbot.timer`. Se o token vencer ou for apagado, ela para e o certificado expira. Troque com `sudo salina-bi-https --token`, que também testa a renovação.
+- **Conferir a validade:** `sudo certbot certificates`.
+- **Validações seguidas:** entre uma e outra, o script espera 2 minutos. Antes disso, a resposta de DNS anterior ainda pode estar em cache, e o Let's Encrypt recusa com "Incorrect TXT record".
+
+Voltar ao HTTP, com a cópia guardada pelo comando:
+
+```bash
+sudo cp -a /var/backups/salina-bi-proxy/<data>-https/site /etc/nginx/sites-available/salina-bi
+sudo cp -a /var/backups/salina-bi-proxy/<data>-https/env /etc/salina-bi.env
+sudo nginx -t && sudo systemctl reload nginx && sudo systemctl restart salina-bi-web
+```
 
 # Alternativa com Docker (não testada)
 
