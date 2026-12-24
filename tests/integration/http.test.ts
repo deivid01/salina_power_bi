@@ -43,6 +43,20 @@ async function request(path: string, role: string, method = 'GET', body?: unknow
     body: body ? JSON.stringify(body) : undefined,
   });
 }
+
+test('ícones da aba e do celular são informados na página e abrem sem login', async () => {
+  const html = await (await fetch(base + '/login')).text();
+  for (const [rel, type] of [
+    ['icon', 'image/x-icon'],
+    ['apple-touch-icon', 'image/png'],
+  ]) {
+    const href = html.match(new RegExp(`<link rel="${rel}" href="([^"]+)"`))?.[1];
+    assert.ok(href, rel);
+    const icon = await fetch(base + href);
+    assert.equal(icon.status, 200, rel);
+    assert.equal(icon.headers.get('content-type'), type);
+  }
+});
 after(async () => {
   await db.expense.deleteMany({ where: { id: { in: expenseIds } } });
   await db.target.deleteMany({ where: { id: { in: targetIds } } });
