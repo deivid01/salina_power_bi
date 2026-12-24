@@ -20,3 +20,24 @@ export function databaseUrl(required = false) {
     );
   return value;
 }
+
+function webOrigin(name: string, value: string) {
+  const parsed = URL.canParse(value) ? new URL(value) : null;
+  if (!parsed || !['http:', 'https:'].includes(parsed.protocol))
+    throw new Error(
+      `${name} inválida. Informe endereços completos, como http://painel.exemplo.com.`,
+    );
+  return parsed.origin;
+}
+/* APP_URL é o endereço principal. APP_ALLOWED_ORIGINS lista, separados por vírgula, os outros
+   endereços que abrem o mesmo painel, como o nome atendido pelo proxy. */
+export function allowedOrigins() {
+  const others = (process.env.APP_ALLOWED_ORIGINS ?? '')
+    .split(',')
+    .map((value) => value.trim())
+    .filter(Boolean);
+  return [
+    webOrigin('APP_URL', process.env.APP_URL || 'http://127.0.0.1:3001'),
+    ...others.map((value) => webOrigin('APP_ALLOWED_ORIGINS', value)),
+  ];
+}

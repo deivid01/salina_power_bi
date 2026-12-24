@@ -62,6 +62,7 @@ O endereço é http://127.0.0.1:3001. O script do administrador pede nome, usuá
 | `ORACLE_USER`, `ORACLE_PASSWORD`                    | conta do ERP com permissão apenas de leitura             |
 | `ORACLE_MODE`, `ORACLE_CLIENT_LIB_DIR`              | modo `thick` e pasta do Instant Client                   |
 | `APP_URL`, `PORT`, `BIND_HOST`                      | endereço em que o sistema responde                       |
+| `APP_ALLOWED_ORIGINS`                               | outros endereços do mesmo painel, separados por vírgula  |
 | `SESSION_SECURE`                                    | `true` com HTTPS; `false` só no desenvolvimento local    |
 | `SYNC_INTERVAL_MINUTES`                             | intervalo da leitura automática do ERP                   |
 

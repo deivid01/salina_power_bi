@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { ZodError } from 'zod';
 import { randomUUID } from 'node:crypto';
 import { loginErrors } from '@/domain/credentials';
+import { allowedOrigins } from './config';
 import { ApiError } from './errors';
 export { ApiError } from './errors';
 export function fail(error: unknown, context = { module: 'api', operation: 'request' }) {
@@ -94,8 +95,6 @@ export async function jsonBody(request: Request) {
   }
 }
 export function sameOrigin(request: Request) {
-  if (
-    request.headers.get('origin') !== new URL(process.env.APP_URL || 'http://127.0.0.1:3001').origin
-  )
+  if (!allowedOrigins().includes(request.headers.get('origin') ?? ''))
     throw new ApiError(403, 'ORIGIN', 'Origem não autorizada.');
 }

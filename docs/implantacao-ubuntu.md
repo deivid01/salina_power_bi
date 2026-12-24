@@ -14,6 +14,7 @@ O servidor usa systemd, sem Docker. A alternativa com Docker/Compose, descrita n
 | `/var/backups/salina-bi`            | backups feitos antes de cada migration; ficam os cinco últimos |
 | `salina-bi-web`, `salina-bi-worker` | painel e leitura do ERP, com o usuário `salina-bi`             |
 | `salina-bi-deploy.timer`            | procura commit novo em `main` a cada minuto                    |
+| nginx, site `salina-bi`             | atende `http://bi.salina.com.br` e repassa à porta 3010        |
 
 O PostgreSQL é o do servidor, com banco `salina_bi` e papel `salina_bi_app` exclusivos. Os arquivos das unidades e do script estão em `infra/ubuntu`.
 
@@ -34,7 +35,38 @@ O script instalado em `/usr/local/sbin` e as unidades não se atualizam sozinhos
 - Pausar as atualizações: `sudo systemctl stop salina-bi-deploy.timer`
 - Alterar configuração: editar `/etc/salina-bi.env` e reiniciar `salina-bi-web` e `salina-bi-worker`
 
-O painel aceita conexões somente de redes internas (`IPAddressAllow`). Sem HTTPS, a senha trafega sem criptografia na rede; para HTTPS, configure DNS e certificado, use `infra/nginx.conf.example`, ajuste `APP_URL` e defina `SESSION_SECURE=true`.
+O painel aceita conexões somente de redes internas (`IPAddressAllow`). Sem HTTPS, a senha trafega sem criptografia na rede.
+
+## Endereço sem porta
+
+O nginx do servidor já atendia outro sistema na porta 80. O painel usa um site próprio, sem alterar o existente:
+
+`navegador → nginx (porta 80, nome bi.salina.com.br) → 127.0.0.1:3010`
+
+- **Arquivos:** `infra/ubuntu/nginx-salina-bi.conf`, instalado em `/etc/nginx/sites-available/salina-bi` com link em `sites-enabled`, e `/etc/systemd/system/nginx.service.d/salina-bi-restart.conf`, que faz o nginx voltar após uma falha.
+- **Somente rede interna:** pelo proxy, `IPAddressAllow` não enxerga a origem real de quem acessa. Quem mantém o painel interno são as regras `allow` e `deny` do site; não as remova. Elas dependem de o roteador preservar o endereço de quem vem de fora.
+- **Endereços aceitos:** `APP_URL` é o principal e `APP_ALLOWED_ORIGINS` lista os outros, em `/etc/salina-bi.env`. Um endereço fora dessa lista abre a tela, mas recebe "Origem não autorizada" ao entrar ou gravar.
+- **Sessão:** cada endereço tem a sua. Quem entrou por IP precisa entrar de novo pelo nome.
+
+Alterar o site: `sudo nginx -t && sudo systemctl reload nginx`. Registros em `/var/log/nginx/salina-bi_access.log` e `salina-bi_error.log`. Testar sem depender do DNS:
+
+```bash
+curl -I --resolve bi.salina.com.br:80:IP_DO_SERVIDOR http://bi.salina.com.br/login
+```
+
+Desfazer, mantendo o acesso por `http://IP_DO_SERVIDOR:3010`:
+
+```bash
+sudo rm /etc/nginx/sites-enabled/salina-bi
+sudo rm /etc/systemd/system/nginx.service.d/salina-bi-restart.conf
+sudo nginx -t && sudo systemctl daemon-reload && sudo systemctl reload nginx
+sudo sed -i '/^APP_ALLOWED_ORIGINS=/d' /etc/salina-bi.env
+sudo systemctl restart salina-bi-web
+```
+
+A cópia da configuração anterior do nginx e do `.env` fica em `/var/backups/salina-bi-proxy/<data>`, legível somente pelo root.
+
+**HTTPS:** como o servidor usa IP privado, o certificado precisa ser validado por DNS (DNS-01). Depois, acrescente a porta 443 ao site, inclua `https://bi.salina.com.br` em `APP_ALLOWED_ORIGINS` e defina `SESSION_SECURE=true`. A partir daí, o acesso por HTTP deixa de manter a sessão aberta.
 
 # Alternativa com Docker (não testada)
 
