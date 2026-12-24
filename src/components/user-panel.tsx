@@ -19,7 +19,7 @@ import { UserField, UserFields } from './user-fields';
 import { UserProfileDialog, lastLoginText } from './user-profile-dialog';
 
 type Dialog = { kind: 'details' | 'edit' | 'deactivate' | 'password'; id: string };
-const empty = { name: '', username: '', email: '', role: '' as 'visualizador', password: '' };
+const empty = { name: '', username: '', email: '', role: '' as 'diretoria', password: '' };
 
 export function UserPanel({ me, onOwnChange }: { me: Me; onOwnChange: () => void }) {
   const [rows, setRows] = useState<Account[]>([]),
@@ -46,6 +46,7 @@ export function UserPanel({ me, onOwnChange }: { me: Me; onOwnChange: () => void
   }, []);
   const ownId = me.user.id;
   const isAdmin = me.permissions.includes('users:reset_password');
+  const canActivate = me.permissions.includes('users:activate');
   const shown = useMemo(() => {
     const term = normalizeName(query);
     return rows.filter(
@@ -124,6 +125,7 @@ export function UserPanel({ me, onOwnChange }: { me: Me; onOwnChange: () => void
               </Button>
             )}
             {user.id !== ownId &&
+              canActivate &&
               (user.active ? (
                 <Button
                   variant="danger"
@@ -156,7 +158,7 @@ export function UserPanel({ me, onOwnChange }: { me: Me; onOwnChange: () => void
         ),
       },
     ],
-    [ownId, isAdmin],
+    [ownId, isAdmin, canActivate],
   );
   const selected = dialog && rows.find((row) => row.id === dialog.id);
   return (
@@ -279,8 +281,8 @@ export function UserPanel({ me, onOwnChange }: { me: Me; onOwnChange: () => void
             A senha padrão precisa de pelo menos {passwordMinLength} caracteres e vale só até o
             primeiro acesso, quando a pessoa cria a própria. O perfil identifica a função e não
             limita o acesso: a conta consulta e altera dados das lojas 1, 3, 4 e 5, inclusive
-            despesas sensíveis e usuários. Somente o administrador redefine senhas e cadastra outro
-            administrador.
+            despesas sensíveis e usuários. Somente o administrador redefine senhas, ativa ou
+            desativa contas e cadastra outro administrador.
           </p>
           <div className="form-actions">
             <Button type="submit" loading={isSubmitting}>

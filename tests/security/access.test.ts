@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { can, allowedStores, type Actor } from '../../src/domain/access';
+import { can, allowedStores, roles, type Actor } from '../../src/domain/access';
 import { targetInput, periodInput } from '../../src/domain/validation';
 import { expenseWrite as expenseInput } from '../../src/domain/expenses';
 const user: Actor = {
@@ -76,4 +76,13 @@ test('somente o administrador redefine a senha de outra pessoa', () => {
   assert.equal(can({ ...user, id: '' }, 'users:reset_password'), false);
   for (const role of ['diretoria', 'financeiro', 'visualizador', 'unknown'])
     assert.equal(can({ ...user, role }, 'users:reset_password'), false);
+});
+test('somente o administrador ativa e desativa contas', () => {
+  assert.equal(can(user, 'users:activate'), true);
+  assert.equal(can({ ...user, id: '' }, 'users:activate'), false);
+  for (const role of ['diretoria', 'gerente_loja', 'visualizador', 'unknown'])
+    assert.equal(can({ ...user, role }, 'users:activate'), false);
+});
+test('os perfis são administrador, diretoria e gerente de loja', () => {
+  assert.deepEqual([...roles], ['administrador_ti', 'diretoria', 'gerente_loja']);
 });

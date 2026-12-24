@@ -2,13 +2,15 @@
 
 ## Política de acesso
 
-Toda conta ativa possui acesso completo, incluindo dados financeiros, as quatro lojas, usuários, integração e auditoria. O perfil identifica a função e não restringe as telas. As exceções são redefinir a senha de outra pessoa e cadastrar ou alterar um administrador, que exigem o perfil `administrador_ti`.
+Toda conta ativa possui acesso completo, incluindo dados financeiros, as quatro lojas, usuários, integração e auditoria. O perfil identifica a função e não restringe as telas. As exceções são redefinir a senha de outra pessoa, ativar ou desativar contas e cadastrar ou alterar um administrador, que exigem o perfil `administrador_ti`.
+
+Os perfis são **Administrador (TI)**, **Diretoria** e **Gerente de loja**.
 
 Mantenha uma conta por pessoa. A desativação encerra as sessões, e a conta inativa não entra. Senhas não aparecem nas listagens nem na auditoria.
 
 ## Cadastro de usuários
 
-Em **Administração**, cada conta pode ser cadastrada, vista, editada, ativada e desativada. Campos: nome, nome de usuário, e-mail opcional, perfil e, no cadastro, senha padrão de pelo menos 6 caracteres.
+Em **Administração**, cada conta pode ser cadastrada, vista e editada. Ativar e desativar cabe só ao administrador. Campos: nome, nome de usuário, e-mail opcional, perfil e, no cadastro, senha padrão de pelo menos 6 caracteres.
 
 - A conta nova ou com senha redefinida fica com `mustChangePassword` ligado. Enquanto isso, o servidor recusa as APIs privadas com `PASSWORD_CHANGE_REQUIRED` e as páginas levam a `/trocar-senha`.
 - A troca exige a senha padrão, uma nova senha diferente dela e a confirmação. Ao concluir, as outras sessões abertas com a senha padrão são encerradas.

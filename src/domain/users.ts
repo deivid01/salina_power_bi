@@ -6,9 +6,6 @@ export const roleNames: Record<Role, string> = {
   administrador_ti: 'Administrador (TI)',
   diretoria: 'Diretoria',
   gerente_loja: 'Gerente de loja',
-  comprador: 'Comprador',
-  financeiro: 'Financeiro',
-  visualizador: 'Visualizador',
 };
 export const roleName = (role: string) => roleNames[role as Role] ?? role;
 

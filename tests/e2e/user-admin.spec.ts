@@ -14,7 +14,7 @@ test.beforeEach(async () => {
       username: `aa-${code}`,
       // A lista é paginada por nome: o prefixo mantém a conta na primeira página.
       name: `AA QA ${code}`,
-      role: 'visualizador',
+      role: 'gerente_loja',
       storeIds: [1],
       passwordHash: await hash(secret(), { type: argon2id }),
     },
@@ -150,14 +150,22 @@ test('senha redefinida obriga a troca antes de qualquer tela', async ({
   await expect(record).toBeVisible();
 });
 
-test('conta comum desativa com confirmação, mas não vê a redefinição de senha', async ({
+test('conta comum edita, mas não vê ativar, desativar nem redefinir senha', async ({
   page,
   context,
-}) => {
-  await authenticate(context, 'financeiro');
+}, info) => {
+  await authenticate(context, 'diretoria');
   await visit(page, 'administracao');
-  await expect(rowOf(page).getByRole('button', { name: 'Desativar' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Redefinir senha' })).toHaveCount(0);
+  await expect(rowOf(page).getByRole('button', { name: 'Editar' })).toBeVisible();
+  for (const name of ['Ativar', 'Desativar', 'Redefinir senha'])
+    await expect(page.getByRole('button', { name, exact: true })).toHaveCount(0);
+  await db.user.update({ where: { id: account.id }, data: { active: false } });
+  await page.reload();
+  await expect(rowOf(page).getByText('Inativo', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Ativar', exact: true })).toHaveCount(0);
+  const options = page.locator('form.form-grid').first().getByLabel('Perfil').locator('option');
+  await expect(options).toHaveText(['Selecione', 'Diretoria', 'Gerente de loja']);
+  await capture(page, 'usuarios-conta-comum', info.project.name);
 });
 
 test('cadastra, consulta, edita e encontra uma conta', async ({ page, context }, info) => {
@@ -171,10 +179,16 @@ test('cadastra, consulta, edita e encontra uma conta', async ({ page, context },
     await expect(form.getByLabel('Nome', { exact: true })).toBeFocused();
     await form.getByRole('button', { name: 'Cadastrar usuário' }).click();
     await expect(form.locator('.field-error')).toHaveCount(4);
+    await expect(form.getByLabel('Perfil').locator('option')).toHaveText([
+      'Selecione',
+      'Administrador (TI)',
+      'Diretoria',
+      'Gerente de loja',
+    ]);
     await form.getByLabel('Nome', { exact: true }).fill(`ZZ Pessoa ${code}`);
     await form.getByLabel('Nome de usuário').fill(username);
     await form.getByLabel('E-mail (opcional)').fill('sem-arroba');
-    await form.getByLabel('Perfil').selectOption('comprador');
+    await form.getByLabel('Perfil').selectOption('gerente_loja');
     await form.getByLabel('Senha padrão').fill(secret());
     await form.getByRole('button', { name: 'Cadastrar usuário' }).click();
     await expect(form.locator('.field-error')).toHaveText('Informe um e-mail válido.');
@@ -200,7 +214,7 @@ test('cadastra, consulta, edita e encontra uma conta', async ({ page, context },
     await details.getByRole('button', { name: 'Editar' }).click();
     const edit = page.getByRole('dialog', { name: `Editar ZZ Pessoa ${code}` });
     await expect(edit.getByLabel('Nome', { exact: true })).toBeFocused();
-    await edit.getByLabel('Perfil').selectOption('financeiro');
+    await edit.getByLabel('Perfil').selectOption('diretoria');
     await edit.getByLabel('Nome de usuário').fill(account.username);
     await edit.getByRole('button', { name: 'Salvar alterações' }).click();
     await expect(edit.getByRole('alert')).toHaveText('Este nome de usuário já está em uso.');
@@ -208,7 +222,7 @@ test('cadastra, consulta, edita e encontra uma conta', async ({ page, context },
     await edit.getByLabel('Nome de usuário').fill(username);
     await edit.getByRole('button', { name: 'Salvar alterações' }).click();
     await expect(edit).toHaveCount(0);
-    await expect(row.getByText('Financeiro', { exact: true })).toBeVisible();
+    await expect(row.getByText('Diretoria', { exact: true })).toBeVisible();
     await expect(row.getByRole('button', { name: 'Ver', exact: true })).toBeFocused();
     await page.getByLabel('Situação').selectOption('off');
     await expect(row).toHaveCount(0);

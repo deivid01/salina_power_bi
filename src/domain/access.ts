@@ -1,11 +1,4 @@
-﻿export const roles = [
-  'administrador_ti',
-  'diretoria',
-  'gerente_loja',
-  'comprador',
-  'financeiro',
-  'visualizador',
-] as const;
+﻿export const roles = ['administrador_ti', 'diretoria', 'gerente_loja'] as const;
 export type Role = (typeof roles)[number];
 export const networkStores = [1, 3, 4, 5] as const;
 export type Actor = {
@@ -34,7 +27,7 @@ const permissions = new Set([
   'settings:write',
 ]);
 // Quem redefine a senha de outra pessoa consegue entrar no lugar dela.
-const adminPermissions = new Set(['users:reset_password']);
+const adminPermissions = new Set(['users:reset_password', 'users:activate']);
 // A conta ativa é verificada em auth.actor. Fora da lista acima, o perfil é apenas metadado.
 export function can(actor: Actor, permission: string) {
   if (adminPermissions.has(permission))

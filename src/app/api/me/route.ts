@@ -29,6 +29,7 @@ export async function GET() {
         'users:read',
         'users:write',
         'users:reset_password',
+        'users:activate',
         'audit:read',
       ].filter((p) => can(user, p)),
     });

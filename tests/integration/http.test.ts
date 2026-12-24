@@ -347,7 +347,7 @@ test('HTTP: usuário criado sem expor hash, desativação revoga sessão e autoe
     username: 'qa-usuario-local',
     email: 'temporary@qa.salina.invalid',
     password: qa.password,
-    role: 'visualizador',
+    role: 'gerente_loja',
     storeIds: [1],
   };
   const response = await request('/api/users', 'administrador_ti', 'POST', input);

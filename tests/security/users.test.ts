@@ -7,7 +7,7 @@ const valid = {
   name: ' Maria Souza ',
   username: 'MARIA',
   email: ' Maria@Exemplo.com ',
-  role: 'comprador',
+  role: 'gerente_loja',
   password: 'senha-padrao-2026',
 };
 test('cadastro normaliza usuário e e-mail, e trata e-mail vazio como não informado', () => {
@@ -23,6 +23,9 @@ test('cadastro recusa e-mail inválido, perfil desconhecido, senha curta e campo
     { email: 'maria' },
     { role: '' },
     { role: 'root' },
+    { role: 'comprador' },
+    { role: 'financeiro' },
+    { role: 'visualizador' },
     { password: '12345' },
     { mustChangePassword: false },
   ])

@@ -94,7 +94,7 @@ Quando um aviso informar saldos negativos no estoque, corrija-os no ERP: eles re
 
 ## Usuários, auditoria e aparência
 
-Qualquer conta ativa pode cadastrar, editar, ativar e desativar usuários. Só o administrador altera a conta de outro administrador. Em **Novo usuário**, informe nome, nome de usuário, perfil e senha padrão; o e-mail é opcional. A pessoa troca essa senha no primeiro acesso. A lista tem busca e filtro de situação, e **Ver** mostra os dados da conta e o último acesso.
+Qualquer conta ativa pode cadastrar e editar usuários. Só o administrador ativa ou desativa contas e altera a conta de outro administrador. Em **Novo usuário**, informe nome, nome de usuário, perfil e senha padrão; o e-mail é opcional. A pessoa troca essa senha no primeiro acesso. A lista tem busca e filtro de situação, e **Ver** mostra os dados da conta e o último acesso.
 
 Não há exclusão definitiva, para não perder o autor das operações antigas. **Desativar** pede confirmação: a pessoa sai do sistema na hora, e o histórico dela continua guardado. A conta cadastrada terá acesso completo; o perfil identifica a função e não limita as telas. A própria conta e a última conta ativa possuem proteção contra desativação acidental.
 

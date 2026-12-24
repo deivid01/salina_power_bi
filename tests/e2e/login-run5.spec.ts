@@ -165,7 +165,7 @@ test('autenticação real QA: inválida, Enter, sessão, navegação e logout', 
     data: {
       username: 'run5-' + randomBytes(6).toString('hex'),
       name: 'QA login',
-      role: 'comprador',
+      role: 'gerente_loja',
       storeIds: [1],
       passwordHash: await hash(qa.password, { type: argon2id }),
     },
@@ -207,7 +207,7 @@ test('conta desativada: mensagem só com senha correta, sem revelar usuário a d
       username,
       email: username + '@qa.salina.invalid',
       name: 'QA inativo',
-      role: 'visualizador',
+      role: 'gerente_loja',
       storeIds: [1, 3, 4, 5],
       active: false,
       passwordHash: await hash(qa.password, {
@@ -290,7 +290,7 @@ test('usuário logado altera a própria senha, cancela sem rascunho e autentica 
     data: {
       username,
       name: 'QA senha',
-      role: 'visualizador',
+      role: 'gerente_loja',
       storeIds: [1],
       passwordHash: await hash(currentPassword, { type: argon2id }),
     },

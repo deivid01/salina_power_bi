@@ -54,7 +54,7 @@ test('HTTP: administrador redefine senha, encerra sessões, libera o bloqueio e 
   const [admin, common, target] = await Promise.all([
     account('administrador_ti'),
     account('diretoria'),
-    account('visualizador'),
+    account('gerente_loja'),
   ]);
   const [adminCookie, commonCookie, targetCookie] = await Promise.all(
     [admin, common, target].map(session),
@@ -138,7 +138,7 @@ test('HTTP: senha padrão bloqueia APIs e páginas até a troca por outra senha'
     name: 'QA primeiro acesso',
     username,
     email: `${username}@qa.invalid`,
-    role: 'comprador',
+    role: 'gerente_loja',
     password,
   });
   assert.equal(created.status, 201);
@@ -188,7 +188,7 @@ test('HTTP: edição valida duplicidade, protege administradores e audita só o 
   const [admin, common, target] = await Promise.all([
     account('administrador_ti'),
     account('diretoria'),
-    account('visualizador'),
+    account('gerente_loja'),
   ]);
   const [adminCookie, commonCookie] = await Promise.all([admin, common].map(session));
   const taken = await patch(target.id, adminCookie, { username: common.username });
@@ -203,12 +203,58 @@ test('HTTP: edição valida duplicidade, protege administradores e audita só o 
     name: 'QA redefinição',
     username: target.username.toUpperCase(),
     email: '',
-    role: 'comprador',
+    role: 'diretoria',
   });
   assert.equal(response.status, 200);
-  assert.equal((await response.json()).role, 'comprador');
+  assert.equal((await response.json()).role, 'diretoria');
   const audit = await db.audit.findMany({ where: { entityId: target.id, action: 'update' } });
   assert.equal(audit.length, 1);
-  assert.deepEqual(audit[0].before, { role: 'visualizador' });
-  assert.deepEqual(audit[0].after, { role: 'comprador' });
+  assert.deepEqual(audit[0].before, { role: 'gerente_loja' });
+  assert.deepEqual(audit[0].after, { role: 'diretoria' });
+  for (const role of ['comprador', 'financeiro', 'visualizador'])
+    assert.equal((await patch(target.id, adminCookie, { role })).status, 400, role);
+});
+
+test('HTTP: só o administrador ativa e desativa contas, inclusive a de outro administrador', async () => {
+  const [admin, otherAdmin, director, manager, target] = await Promise.all([
+    account('administrador_ti'),
+    account('administrador_ti'),
+    account('diretoria'),
+    account('gerente_loja'),
+    account('gerente_loja'),
+  ]);
+  const [adminCookie, directorCookie, managerCookie, targetCookie] = await Promise.all(
+    [admin, director, manager, target].map(session),
+  );
+  const isActive = async (id: string) =>
+    (await db.user.findUniqueOrThrow({ where: { id } })).active;
+
+  for (const cookie of [directorCookie, managerCookie])
+    for (const id of [target.id, otherAdmin.id]) {
+      const response = await patch(id, cookie, { active: false });
+      assert.equal(response.status, 403);
+      assert.equal(
+        (await response.json()).error,
+        'Somente o administrador ativa ou desativa contas.',
+      );
+      assert.equal(await isActive(id), true);
+    }
+  // Junto com outro campo, a situação também não muda, e nada é gravado.
+  const mixed = await patch(target.id, directorCookie, { name: 'Outro nome', active: false });
+  assert.equal(mixed.status, 403);
+  assert.equal((await get('/api/me', targetCookie)).status, 200);
+  assert.equal(
+    await db.audit.count({ where: { entityId: target.id, action: { not: 'login' } } }),
+    0,
+  );
+
+  assert.equal((await patch(target.id, adminCookie, { active: false })).status, 200);
+  assert.equal(await isActive(target.id), false);
+  assert.equal((await get('/api/me', targetCookie)).status, 401);
+  assert.equal((await patch(target.id, directorCookie, { active: true })).status, 403);
+  assert.equal(await isActive(target.id), false);
+  assert.equal((await patch(target.id, adminCookie, { active: true })).status, 200);
+  assert.equal(await isActive(target.id), true);
+  // A edição dos dados continua liberada para os demais perfis.
+  assert.equal((await patch(target.id, directorCookie, { name: 'QA editado' })).status, 200);
 });

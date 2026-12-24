@@ -18,7 +18,7 @@ test('HTTP: alteração da própria senha verifica origem, sessão, senha atual,
     data: {
       username,
       name: 'QA Run 5',
-      role: 'visualizador',
+      role: 'gerente_loja',
       storeIds: [1],
       passwordHash: await hash(currentPassword, { type: argon2id }),
     },

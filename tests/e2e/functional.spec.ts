@@ -273,9 +273,12 @@ test('contas ativas de todos os perfis legados têm acesso completo às quatro l
         await context.request.get('/api/analytics?start=2026-11-01&end=2026-11-04&store=3')
       ).status(),
     ).toBe(200);
-    await page.getByRole('button', { name: 'Lojas', exact: true }).click();
-    await expect(page.locator('.store-filter-options input[type=checkbox]')).toHaveCount(4);
-    await page.getByRole('button', { name: 'Concluir seleção' }).click();
+    await expect(
+      page
+        .getByLabel('Filtros de metas')
+        .getByRole('combobox', { name: 'Loja', exact: true })
+        .locator('option'),
+    ).toHaveText(['Loja 1', 'Loja 3', 'Loja 4', 'Loja 5']);
   }
 });
 test('paginação de despesas exibe 25 registros por página sem paginação duplicada', async ({
@@ -321,7 +324,7 @@ test('administração: lojas, criação, desativação e reativação', async ({
   try {
     await form.getByLabel('Nome', { exact: true }).fill('QA Usuário temporário');
     await form.getByLabel('Nome de usuário', { exact: true }).fill(email);
-    await form.getByLabel('Perfil').selectOption('comprador');
+    await form.getByLabel('Perfil').selectOption('gerente_loja');
     await form.getByLabel('Senha padrão').fill(randomBytes(24).toString('base64url'));
     const response = page.waitForResponse(
       (r) => r.url().endsWith('/api/users') && r.request().method() === 'POST',

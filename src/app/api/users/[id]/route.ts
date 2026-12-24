@@ -12,6 +12,8 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
     const actor = await requirePermission('users:write');
     const { id } = await context.params;
     const { active, ...profile } = userUpdateInput.parse(await jsonBody(request));
+    if (active !== undefined && !can(actor, 'users:activate'))
+      throw new ApiError(403, 'FORBIDDEN', 'Somente o administrador ativa ou desativa contas.');
     if (id === actor.id && active === false)
       throw new ApiError(400, 'SELF_DISABLE', 'Você não pode desativar a própria conta.');
     const user = await db.$transaction(
