@@ -106,6 +106,10 @@ O tema acompanha o do computador ou celular até você escolher outro no ícone 
 
 ## Atualizar dados
 
+Em **Vendas, margens e rentabilidades**, o aviso ao lado do título informa quando o Solidus foi lido e, para hoje, de quanto em quanto tempo isso se repete. Exemplo: **Leitura do Solidus às 09:34:49, a cada 2 minutos**. Uma venda registrada depois desse horário aparece na leitura seguinte. Ao comparar com um relatório do Solidus, confira primeiro o horário dos dois.
+
+Para não esperar, clique em **Atualizar vendas**. O BI relê no Solidus os dias e as lojas que estão na tela. O botão fica apagado, com o texto **Atualizando vendas…**, e só volta quando os valores novos aparecem. Isso vale também ao recarregar a página, em outra aba e para outra pessoa que esteja vendo os mesmos dias e lojas. Um dia leva poucos segundos; um mês, cerca de meio minuto. O período pode ter até 31 dias. Se o Solidus não responder, o BI tenta de novo sozinho; se ainda assim falhar, a tela avisa, mantém os valores anteriores e devolve o botão.
+
 Ao consultar um recorte com dados ausentes, o aplicativo solicita a extração e atualiza a mesma página quando os dados chegam. Filtros e comparações permanecem selecionados. O processamento recente e o preenchimento do histórico também funcionam com o navegador fechado. Em **Integração**, veja conexão, atualização automática e cobertura histórica. Use **Configurações avançadas** para alterar o intervalo, consultar a fila ou recuperar falhas.
 
 Cobertura, idade das leituras, última execução, verificação de conexão e disponibilidade do worker são informações diferentes. Uma execução concluída não comprova um mês inteiro. Processamento indisponível mantém solicitações na fila. Interrupções preservam lotes concluídos; falhas definitivas oferecem **Tentar novamente**. Dias sem leitura são lacunas no gráfico e não vendas zero; zero só é publicado após extração concluída sem vendas elegíveis.

@@ -33,6 +33,12 @@ export async function syncSettings() {
   const stored = await db.setting.findUnique({ where: { key: 'sync' } });
   return { ...syncDefaults, ...(stored?.value as Partial<typeof syncDefaults> | undefined) };
 }
+const isWorkerReady = (heartbeat: { at?: string } | undefined) =>
+  !!heartbeat?.at && Math.abs(Date.now() - Date.parse(heartbeat.at)) < 30000;
+export async function workerReady() {
+  const heartbeat = await db.setting.findUnique({ where: { key: 'worker-heartbeat' } });
+  return isWorkerReady(heartbeat?.value as { at?: string } | undefined);
+}
 export const rollingStart = (today: string) =>
   targetBaselines(today.slice(0, 7)).previousYear.start;
 
@@ -68,16 +74,23 @@ async function monthlyRequest(input: ReturnType<typeof jobInput.parse>, dataset:
   };
 }
 
+// Um pedido ativo por chave: o banco recusa o segundo, mesmo com cliques simultâneos.
+function activeKey(
+  job: { dataset: string; type: string; startDate: string; endDate: string },
+  stores: number[],
+) {
+  const kind = job.type === 'refresh' ? 'refresh' : job.type === 'automatic';
+  return createHash('sha256')
+    .update(JSON.stringify([job.dataset, kind, job.startDate, job.endDate, stores]))
+    .digest('hex');
+}
+
 export async function enqueueSync(body: unknown, actorId: string) {
   const parsed = jobInput.parse(body);
   const monthly = isMonthly(parsed.dataset) ? await monthlyRequest(parsed, parsed.dataset) : null;
   const input = monthly?.input ?? parsed;
   const stores = [...input.storeIds].sort((a, b) => a - b);
-  const key = createHash('sha256')
-    .update(
-      JSON.stringify([input.dataset, input.type === 'automatic', input.start, input.end, stores]),
-    )
-    .digest('hex');
+  const key = activeKey({ ...input, startDate: input.start, endDate: input.end }, stores);
   return db.$transaction(async (tx) => {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(85190433)`;
     const exact = await tx.syncJob.findUnique({
@@ -95,7 +108,9 @@ export async function enqueueSync(body: unknown, actorId: string) {
       },
       include: { batches: { where: { status: { in: ['pending', 'running'] } } } },
     });
-    if (overlaps.length && input.reprocess && input.type !== 'automatic')
+    // A leitura de hoje e a pedida na tela de vendas são curtas e não esperam as demais.
+    const short = ['automatic', 'refresh'].includes(input.type);
+    if (overlaps.length && input.reprocess && !short)
       throw new ApiError(
         409,
         'SYNC_OVERLAP',
@@ -197,17 +212,10 @@ export async function retrySync(id: string, actorId: string) {
       data: {
         status: 'queued',
         finishedAt: null,
-        activeKey: createHash('sha256')
-          .update(
-            JSON.stringify([
-              job.dataset,
-              job.type === 'automatic',
-              job.startDate,
-              job.endDate,
-              [...job.storeIds].sort((a, b) => a - b),
-            ]),
-          )
-          .digest('hex'),
+        activeKey: activeKey(
+          job,
+          [...job.storeIds].sort((a, b) => a - b),
+        ),
       },
     });
     await tx.audit.create({ data: { actorId, action: 'retry', entity: 'SyncJob', entityId: id } });
@@ -311,12 +319,29 @@ export async function syncStatus(
     sourceVersion: SOURCE_VERSION,
     worker: {
       ...worker,
-      ready: !!worker?.at && Math.abs(Date.now() - Date.parse(worker.at)) < 30000,
+      ready: isWorkerReady(worker),
     },
     settings,
     monthly: monthlyHistory,
     lastSuccess: latestSuccess?.finishedAt ?? null,
   };
+}
+
+// Ordem de atendimento: leituras curtas, pedidos das telas e, por fim, o histórico.
+export async function nextBatch() {
+  for (const types of [['automatic', 'refresh'], ['manual', 'demand'], null]) {
+    const batch = await db.syncBatch.findFirst({
+      where: {
+        status: 'pending',
+        nextAttemptAt: { lte: new Date() },
+        job: { status: { in: ['queued', 'running'] }, ...(types && { type: { in: types } }) },
+      },
+      orderBy: [{ job: { createdAt: 'asc' } }, { startDate: 'asc' }],
+      include: { job: true },
+    });
+    if (batch) return batch;
+  }
+  return null;
 }
 
 export async function workerTick(connection = 'unknown') {
@@ -374,31 +399,7 @@ export async function workerTick(connection = 'unknown') {
       await scheduleAutomatic(config);
       await scheduleMonthly(config);
     }
-    const ready = { status: 'pending', nextAttemptAt: { lte: new Date() } };
-    const active = { in: ['queued', 'running'] };
-    const recent = await db.syncBatch.findFirst({
-      where: { ...ready, job: { status: active, type: 'automatic' } },
-      orderBy: { job: { createdAt: 'asc' } },
-      include: { job: true },
-    });
-    const requested =
-      recent ??
-      (await db.syncBatch.findFirst({
-        where: { ...ready, job: { status: active, type: { in: ['manual', 'demand'] } } },
-        orderBy: [{ job: { createdAt: 'asc' } }, { startDate: 'asc' }],
-        include: { job: true },
-      }));
-    const batch =
-      requested ??
-      (await db.syncBatch.findFirst({
-        where: {
-          status: 'pending',
-          nextAttemptAt: { lte: new Date() },
-          job: { status: { in: ['queued', 'running'] } },
-        },
-        orderBy: [{ job: { createdAt: 'asc' } }, { startDate: 'asc' }],
-        include: { job: true },
-      }));
+    const batch = await nextBatch();
     if (!batch) return { status: 'idle' };
     await db.syncBatch.update({
       where: { id: batch.id },

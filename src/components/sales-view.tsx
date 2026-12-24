@@ -9,7 +9,9 @@ import { salesGiveawaySection } from '@/domain/financial';
 import { storeIds } from '@/domain/filters';
 import type { salesReport } from '@/server/sales';
 import type { Me } from './types';
-import { brl, timestamp, pct } from './api';
+import { brl, pct } from './api';
+import { CoverageNote } from './coverage-note';
+import { SalesRefresh } from './sales-refresh';
 import {
   ComparisonPanel,
   ReportToolbar,
@@ -109,27 +111,6 @@ export function ChartMode({
   );
 }
 
-export function CoverageNote({
-  missing,
-  update,
-  error,
-}: {
-  missing: number;
-  update?: string | null;
-  error?: string;
-}) {
-  return (
-    <div className="report-status" role="status">
-      {error ? (
-        <span className="report-error">{error}</span>
-      ) : missing > 0 ? (
-        <span>Atualizando os dados do ERP. Faltam {missing} leituras de dia e loja.</span>
-      ) : null}
-      {update && <small>Atualizado em {timestamp(update)}</small>}
-    </div>
-  );
-}
-
 export function SalesView({
   me,
   store,
@@ -152,10 +133,11 @@ export function SalesView({
   const [accumulated, setAccumulated] = useState(false);
   const scope = scopeUrl(start, end, store, safeSection);
   // Exibir ou ocultar seções muda a consulta, mas não o recorte: o resto da página permanece.
-  const { data, error, refreshing } = useReport<Reading>(
+  const [revision, setRevision] = useState(0);
+  const { data, error, refreshing, loaded } = useReport<Reading>(
     inspectSections ? scope + '&sections=show' : scope,
     salesMissing,
-    0,
+    revision,
     scope,
   );
   const sectionRows = useMemo(
@@ -180,7 +162,17 @@ export function SalesView({
           <section className="panel sales-primary">
             <div className="panel-heading">
               <h2>{title}</h2>
-              <CoverageNote missing={data.missingCount} update={data.lastUpdate} error={error} />
+              <SalesRefresh
+                key={[data.start, data.end, data.storeIds].join()}
+                start={data.start}
+                end={data.end}
+                storeIds={data.storeIds}
+                missing={data.missingCount}
+                update={data.lastUpdate}
+                error={error}
+                stale={loaded !== revision}
+                onRead={() => setRevision((value) => value + 1)}
+              />
             </div>
             <dl className="report-metrics">
               {kpis.map(([key, label, help]) => (
@@ -242,14 +234,26 @@ export function SalesView({
               </div>
             </details>
           </section>
-          <SalesStoreComparison dark={dark} section={safeSection} start={start} end={end} />
-          <SalesPeriodComparison store={store} section={safeSection} dark={dark} />
+          <SalesStoreComparison
+            dark={dark}
+            section={safeSection}
+            start={start}
+            end={end}
+            revision={revision}
+          />
+          <SalesPeriodComparison
+            store={store}
+            section={safeSection}
+            dark={dark}
+            revision={revision}
+          />
           <TargetProgressPanel
             month={end.slice(0, 7)}
             store={store}
             section={safeSection}
             dark={dark}
             compact
+            revision={revision}
           />
           <section className="panel">
             <div className="panel-heading">
@@ -361,11 +365,13 @@ function SalesStoreComparison({
   section,
   start,
   end,
+  revision,
 }: {
   dark: boolean;
   section: string;
   start: string;
   end: string;
+  revision: number;
 }) {
   const params = useSearchParams();
   const raw = params.get('compare');
@@ -375,6 +381,7 @@ function SalesStoreComparison({
   const { data, error } = useReport<Reading>(
     comparison ? scopeUrl(from, to, comparison, params.get('compareSection') ?? section) : '',
     salesMissing,
+    revision,
   );
   const [accumulated, setAccumulated] = useState(false);
   if (!comparison) return null;
@@ -423,10 +430,12 @@ function SalesPeriodComparison({
   store,
   section,
   dark,
+  revision,
 }: {
   store: string;
   section: string;
   dark: boolean;
+  revision: number;
 }) {
   const params = useSearchParams();
   const aStart = params.get('periodStart'),
@@ -439,10 +448,12 @@ function SalesPeriodComparison({
   const first = useReport<Reading>(
     active ? scopeUrl(aStart, aEnd, compareStore, compareSection) : '',
     salesMissing,
+    revision,
   );
   const second = useReport<Reading>(
     active ? scopeUrl(bStart, bEnd, compareStore, compareSection) : '',
     salesMissing,
+    revision,
   );
   if (!active) return null;
   const a = first.data,

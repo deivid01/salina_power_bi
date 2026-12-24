@@ -15,7 +15,7 @@ export const jobInput = z
       .min(1)
       .max(4),
     type: z
-      .enum(['manual', 'historical', 'automatic', 'demand', 'rolling', 'reconcile'])
+      .enum(['manual', 'historical', 'automatic', 'demand', 'refresh', 'rolling', 'reconcile'])
       .default('manual'),
     dataset: z.enum(['sales', 'losses', ...monthlyDatasets]).default('sales'),
     commercial: z.boolean().default(false),

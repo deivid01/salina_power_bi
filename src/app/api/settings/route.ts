@@ -4,7 +4,7 @@ import { requirePermission } from '@/server/auth';
 import { db } from '@/server/db';
 import { ApiError, fail, sameOrigin, jsonBody } from '@/server/http';
 import { snapshot } from '@/server/audit';
-import { syncSettings } from '@/server/jobs';
+import { syncSettings, workerReady } from '@/server/jobs';
 export async function GET() {
   try {
     await requirePermission('integration:read');
@@ -28,20 +28,12 @@ export async function POST(request: Request) {
       .strict()
       .parse(await jsonBody(request));
     const input = { ...(await syncSettings()), ...changes };
-    if (input.enabled) {
-      const state = (await db.setting.findUnique({ where: { key: 'worker-heartbeat' } }))?.value as
-        { at?: string } | undefined;
-      if (
-        !state?.at ||
-        !Number.isFinite(Date.parse(state.at)) ||
-        Math.abs(Date.now() - Date.parse(state.at)) > 30000
-      )
-        throw new ApiError(
-          409,
-          'WORKER_OFFLINE',
-          'Inicie o processamento de atualizações antes de ativar o automático.',
-        );
-    }
+    if (input.enabled && !(await workerReady()))
+      throw new ApiError(
+        409,
+        'WORKER_OFFLINE',
+        'Inicie o processamento de atualizações antes de ativar o automático.',
+      );
     await db.$transaction(async (tx) => {
       const before = await tx.setting.findUnique({ where: { key: 'sync' } });
       await tx.setting.upsert({

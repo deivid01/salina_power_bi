@@ -19,7 +19,12 @@ export function useReport<T>(
   // Consultas do mesmo recorte: a leitura anterior fica na tela enquanto a nova não chega.
   scope = '',
 ) {
-  const [result, setResult] = useState<{ url: string; scope: string; data: T } | null>(null);
+  const [result, setResult] = useState<{
+    url: string;
+    scope: string;
+    revision: number;
+    data: T;
+  } | null>(null);
   const [failure, setFailure] = useState<{ url: string; message: string } | null>(null);
   useEffect(() => {
     if (!url) return;
@@ -34,7 +39,7 @@ export function useReport<T>(
         const data = await api<T>(url, { signal: stop.signal });
         if (stop.signal.aborted) return;
         initialized = true;
-        setResult({ url, scope, data });
+        setResult({ url, scope, revision, data });
         setFailure(null);
         const ranges = missingRanges(data);
         if (ranges.length) {
@@ -64,5 +69,11 @@ export function useReport<T>(
   const refreshing = Boolean(
     result && result.url !== url && url && scope && result.scope === scope && !error,
   );
-  return { data: result?.url === url || refreshing ? result!.data : null, refreshing, error };
+  return {
+    data: result?.url === url || refreshing ? result!.data : null,
+    refreshing,
+    error,
+    // Revisão a que os dados da tela pertencem.
+    loaded: result?.revision ?? revision,
+  };
 }

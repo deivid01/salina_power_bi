@@ -13,7 +13,8 @@ import {
   reportRange,
   writeReportFilters,
 } from './report-filters';
-import { ChartMode, CoverageNote, storeIdsSafe } from './sales-view';
+import { CoverageNote } from './coverage-note';
+import { ChartMode, storeIdsSafe } from './sales-view';
 import { AnalyticsChart } from './analytics-chart';
 import { SalesChart } from './chart';
 import { storeColor } from './chart-option';

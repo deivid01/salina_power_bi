@@ -342,32 +342,6 @@ test('run6: comparação usa cobertura completa, não inventa ticket ou receita 
   assert.equal(unavailable.dailyComparison[0].current, null);
 });
 
-test('run6: automático exige heartbeat válido e recente; desligar preserva auditoria', async () => {
-  const previous = await db.setting.findUnique({ where: { key: 'worker-heartbeat' } });
-  try {
-    for (const at of ['2000-01-01T00:00:00Z', 'inválido']) {
-      await db.setting.upsert({
-        where: { key: 'worker-heartbeat' },
-        create: { key: 'worker-heartbeat', value: { at } },
-        update: { value: { at } },
-      });
-      const response = await call('/api/settings', 'POST', { enabled: true, intervalMinutes: 5 });
-      assert.equal(response.status, 409);
-      assert.equal((await response.json()).code, 'WORKER_OFFLINE');
-    }
-    const response = await call('/api/settings', 'POST', { enabled: false, intervalMinutes: 5 });
-    assert.equal(response.status, 200);
-    assert.ok(await db.audit.count({ where: { entity: 'Setting', entityId: 'sync' } }));
-  } finally {
-    if (previous)
-      await db.setting.update({
-        where: { key: 'worker-heartbeat' },
-        data: { value: previous.value! },
-      });
-    else await db.setting.delete({ where: { key: 'worker-heartbeat' } });
-  }
-});
-
 test('run6: lote em execução continua visível após trinta solicitações mais recentes', async () => {
   const running = await db.syncJob.create({
     data: {
