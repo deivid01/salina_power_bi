@@ -23,7 +23,7 @@ test('cadastro recusa e-mail inválido, perfil desconhecido, senha curta e campo
     { email: 'maria' },
     { role: '' },
     { role: 'root' },
-    { password: 'curta' },
+    { password: '12345' },
     { mustChangePassword: false },
   ])
     assert.equal(

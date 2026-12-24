@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { passwordResetInput } from '@/domain/credentials';
+import { passwordResetInput, passwordMinLength } from '@/domain/credentials';
 import { api } from './api';
 import type { Me } from './types';
 import { Button } from './ui/button';
@@ -94,14 +94,14 @@ export function UserDialog({
                 name="newPassword"
                 type={visible ? 'text' : 'password'}
                 autoComplete="new-password"
-                minLength={14}
+                minLength={passwordMinLength}
                 maxLength={200}
                 required
                 aria-describedby="new-password-rule"
               />
             </label>
             <p id="new-password-rule" className="muted small">
-              Use pelo menos 14 caracteres.
+              Use pelo menos {passwordMinLength} caracteres.
             </p>
             <label>
               Confirmar senha padrão

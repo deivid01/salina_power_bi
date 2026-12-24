@@ -5,7 +5,7 @@ $passwordPointer = [IntPtr]::Zero
 try {
     $env:ADMIN_NAME = Read-Host 'Nome do administrador técnico'
     $env:ADMIN_USERNAME = Read-Host 'Nome de usuário'
-    $securePassword = Read-Host 'Senha (mínimo de 14 caracteres)' -AsSecureString
+    $securePassword = Read-Host 'Senha (mínimo de 6 caracteres)' -AsSecureString
     $passwordPointer = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($securePassword)
     $env:ADMIN_PASSWORD = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($passwordPointer)
     & npm.cmd run admin:create

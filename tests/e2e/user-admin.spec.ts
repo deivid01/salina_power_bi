@@ -125,7 +125,7 @@ test('senha redefinida obriga a troca antes de qualquer tela', async ({
   await expect(login.locator('.first-password [role=alert]')).toHaveText(
     'A senha atual está incorreta.',
   );
-  const personal = secret();
+  const personal = 'qwerty';
   await fill(next, personal, personal + 'x');
   await expect(login.locator('.first-password [role=alert]')).toHaveText(
     'A confirmação não corresponde à nova senha.',

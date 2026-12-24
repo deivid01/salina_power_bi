@@ -1,6 +1,6 @@
 import { hash, argon2id } from 'argon2';
 import { z } from 'zod';
-import { usernameInput } from '../src/domain/credentials';
+import { passwordMinLength, usernameInput } from '../src/domain/credentials';
 import { isLocalPostgresTarget } from './local-postgres-config.mjs';
 try {
   process.loadEnvFile();
@@ -9,7 +9,10 @@ const input = z
   .object({
     username: usernameInput,
     name: z.string().min(2),
-    password: z.string().min(8).max(200),
+    password: z
+      .string()
+      .min(passwordMinLength, `Use pelo menos ${passwordMinLength} caracteres.`)
+      .max(200),
   })
   .parse({
     username: process.env.ADMIN_USERNAME || process.env.ADMIN_EMAIL,
@@ -26,7 +29,6 @@ try {
         'O provisionamento inicial local é permitido somente para TI no banco local do projeto.',
       );
   }
-  if (!localInitial && input.password.length < 14) throw new Error('Use pelo menos 14 caracteres.');
   if (await db.user.count())
     throw new Error('Administrador já provisionado; utilize a gestão de usuários.');
   const passwordHash = await hash(input.password, {

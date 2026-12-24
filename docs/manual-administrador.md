@@ -8,7 +8,7 @@ Mantenha uma conta por pessoa. A desativação encerra as sessões, e a conta in
 
 ## Cadastro de usuários
 
-Em **Administração**, cada conta pode ser cadastrada, vista, editada, ativada e desativada. Campos: nome, nome de usuário, e-mail opcional, perfil e, no cadastro, senha padrão de pelo menos 14 caracteres.
+Em **Administração**, cada conta pode ser cadastrada, vista, editada, ativada e desativada. Campos: nome, nome de usuário, e-mail opcional, perfil e, no cadastro, senha padrão de pelo menos 6 caracteres.
 
 - A conta nova ou com senha redefinida fica com `mustChangePassword` ligado. Enquanto isso, o servidor recusa as APIs privadas com `PASSWORD_CHANGE_REQUIRED` e as páginas levam a `/trocar-senha`.
 - A troca exige a senha padrão, uma nova senha diferente dela e a confirmação. Ao concluir, as outras sessões abertas com a senha padrão são encerradas.
@@ -57,7 +57,7 @@ A redefinição depende do perfil porque quem redefine a senha de alguém conseg
 
 O administrador não redefine a própria senha por ali. Por isso, mantenha pelo menos dois administradores ativos.
 
-O usuário conectado pode alterar a própria senha pelo nome/avatar no canto superior direito. São exigidas senha atual, nova senha de pelo menos 14 caracteres e confirmação; senhas não são persistidas em rascunhos ou auditoria. As sessões existentes são preservadas, exceto na troca obrigatória.
+O usuário conectado pode alterar a própria senha pelo nome/avatar no canto superior direito. São exigidas senha atual, nova senha de pelo menos 6 caracteres e confirmação; senhas não são persistidas em rascunhos ou auditoria. As sessões existentes são preservadas, exceto na troca obrigatória.
 
 ## Compras e referências
 

@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { passwordChangeInput } from '@/domain/credentials';
+import { passwordChangeInput, passwordMinLength } from '@/domain/credentials';
 import { api } from './api';
 import { Button } from './ui/button';
 
@@ -63,7 +63,7 @@ export function PasswordForm({
         <input
           type="password"
           autoComplete="new-password"
-          minLength={14}
+          minLength={passwordMinLength}
           maxLength={200}
           required
           aria-describedby="new-password-rule"
@@ -71,7 +71,7 @@ export function PasswordForm({
         />
       </label>
       <p id="new-password-rule" className="muted small">
-        Use pelo menos 14 caracteres.
+        Use pelo menos {passwordMinLength} caracteres.
       </p>
       <label>
         Confirmar nova senha

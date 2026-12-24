@@ -6,9 +6,9 @@ Use sua conta individual. Toda conta ativa possui acesso completo aos módulos, 
 
 Use seu nome de usuário e senha. O usuário aparece em maiúsculas durante a digitação e a colagem; a senha não é transformada. O ícone do olho permite mostrar/ocultar a senha. Um aviso aparece se o Caps Lock estiver ligado.
 
-**Primeiro acesso:** entre com a senha padrão que a TI entregou. O sistema abre **Crie sua senha** e só libera as outras telas depois da troca. Informe a senha padrão, a nova senha de pelo menos 14 caracteres e a confirmação. A nova senha precisa ser diferente da padrão. O mesmo acontece quando a TI redefine sua senha.
+**Primeiro acesso:** entre com a senha padrão que a TI entregou. O sistema abre **Crie sua senha** e só libera as outras telas depois da troca. Informe a senha padrão, a nova senha de pelo menos 6 caracteres e a confirmação. A nova senha precisa ser diferente da padrão. O mesmo acontece quando a TI redefine sua senha.
 
-Já conectado, clique no seu nome/avatar no canto superior direito e escolha **Alterar senha**. Preencha a senha atual, a nova senha de pelo menos 14 caracteres e sua confirmação. Clique em **Salvar senha**. A mensagem “Senha alterada.” confirma a gravação; a senha antiga deixa de servir para novos logins. **Cancelar** descarta todos os campos. No celular, toque no avatar para abrir a mesma opção.
+Já conectado, clique no seu nome/avatar no canto superior direito e escolha **Alterar senha**. Preencha a senha atual, a nova senha de pelo menos 6 caracteres e sua confirmação. Clique em **Salvar senha**. A mensagem “Senha alterada.” confirma a gravação; a senha antiga deixa de servir para novos logins. **Cancelar** descarta todos os campos. No celular, toque no avatar para abrir a mesma opção.
 
 Cada pessoa altera a própria senha; a operação registra autor e horário na auditoria, sem expor os valores. Na troca do primeiro acesso, as outras sessões abertas com a senha padrão são encerradas; nas demais trocas, continuam abertas. Use **Sair da conta** para encerrar a sessão deste navegador.
 
@@ -98,7 +98,7 @@ Qualquer conta ativa pode cadastrar, editar, ativar e desativar usuários. Só o
 
 Não há exclusão definitiva, para não perder o autor das operações antigas. **Desativar** pede confirmação: a pessoa sai do sistema na hora, e o histórico dela continua guardado. A conta cadastrada terá acesso completo; o perfil identifica a função e não limita as telas. A própria conta e a última conta ativa possuem proteção contra desativação acidental.
 
-Esqueceu a senha? Peça ao administrador. Em **Administração**, ele clica em **Redefinir senha** na linha da pessoa e informa uma senha padrão, com pelo menos 14 caracteres. A pessoa sai de todos os aparelhos, entra com ela e cria a própria senha antes de continuar. Só o administrador vê esse botão.
+Esqueceu a senha? Peça ao administrador. Em **Administração**, ele clica em **Redefinir senha** na linha da pessoa e informa uma senha padrão, com pelo menos 6 caracteres. A pessoa sai de todos os aparelhos, entra com ela e cria a própria senha antes de continuar. Só o administrador vê esse botão.
 
 Em **Administração → Auditoria**, confira autor, data, operação e registro. **Ver alterações** mostra os dados anteriores e posteriores disponíveis. A exclusão lógica conserva o histórico.
 

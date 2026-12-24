@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { roles, type Role } from './access';
-import { usernameInput } from './credentials';
+import { passwordMinLength, usernameInput } from './credentials';
 
 export const roleNames: Record<Role, string> = {
   administrador_ti: 'Administrador (TI)',
@@ -27,7 +27,10 @@ const profile = {
 };
 export const userProfileInput = z.object(profile).strict();
 export const userCreateInput = userProfileInput.extend({
-  password: z.string().min(14, 'Use pelo menos 14 caracteres na senha padrão.').max(200),
+  password: z
+    .string()
+    .min(passwordMinLength, `Use pelo menos ${passwordMinLength} caracteres na senha padrão.`)
+    .max(200),
 });
 export const userUpdateInput = z
   .object({ ...profile, active: z.boolean() })

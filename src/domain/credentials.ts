@@ -20,8 +20,13 @@ export const usernameInput = z
 export const loginInput = z
   .object({ username: usernameInput, password: z.string().min(1).max(200) })
   .strict();
+// Decisão da empresa: só o tamanho é exigido, sem maiúscula, número ou símbolo.
+export const passwordMinLength = 6;
 const newPasswordFields = {
-  newPassword: z.string().min(14, 'Use pelo menos 14 caracteres na nova senha.').max(200),
+  newPassword: z
+    .string()
+    .min(passwordMinLength, `Use pelo menos ${passwordMinLength} caracteres na nova senha.`)
+    .max(200),
   confirmPassword: z.string().min(1).max(200),
 };
 const confirmed = (value: { newPassword: string; confirmPassword: string }) =>

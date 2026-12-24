@@ -3,7 +3,7 @@
 set -euo pipefail
 read -rp 'Nome: ' ADMIN_NAME
 read -rp 'Usuário: ' ADMIN_USERNAME
-read -rsp 'Senha (mínimo de 14 caracteres): ' ADMIN_PASSWORD
+read -rsp 'Senha (mínimo de 6 caracteres): ' ADMIN_PASSWORD
 echo
 read -rsp 'Repita a senha: ' again
 echo

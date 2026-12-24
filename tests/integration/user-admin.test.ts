@@ -60,7 +60,7 @@ test('HTTP: administrador redefine senha, encerra sessões, libera o bloqueio e 
     [admin, common, target].map(session),
   );
   const path = `/api/users/${target.id}/password`;
-  const newPassword = secret();
+  const newPassword = 'qwerty';
   const data = { newPassword, confirmPassword: newPassword };
 
   assert.equal((await post(path, '', data)).status, 401);

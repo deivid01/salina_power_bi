@@ -6,6 +6,7 @@ import type { ColumnDef } from '@tanstack/react-table';
 import { zodResolver } from '@hookform/resolvers/zod';
 import type { z } from 'zod';
 import { normalizeName } from '@/domain/indicators';
+import { passwordMinLength } from '@/domain/credentials';
 import { roleName, userCreateInput } from '@/domain/users';
 import { api } from './api';
 import { DataTable } from './data-table';
@@ -275,10 +276,11 @@ export function UserPanel({ me, onOwnChange }: { me: Me; onOwnChange: () => void
             Mostrar senha
           </label>
           <p className="source-note span-all" id="user-password-hint">
-            A senha padrão precisa de pelo menos 14 caracteres e vale só até o primeiro acesso,
-            quando a pessoa cria a própria. O perfil identifica a função e não limita o acesso: a
-            conta consulta e altera dados das lojas 1, 3, 4 e 5, inclusive despesas sensíveis e
-            usuários. Somente o administrador redefine senhas e cadastra outro administrador.
+            A senha padrão precisa de pelo menos {passwordMinLength} caracteres e vale só até o
+            primeiro acesso, quando a pessoa cria a própria. O perfil identifica a função e não
+            limita o acesso: a conta consulta e altera dados das lojas 1, 3, 4 e 5, inclusive
+            despesas sensíveis e usuários. Somente o administrador redefine senhas e cadastra outro
+            administrador.
           </p>
           <div className="form-actions">
             <Button type="submit" loading={isSubmitting}>
