@@ -258,3 +258,31 @@ test('HTTP: só o administrador ativa e desativa contas, inclusive a de outro ad
   // A edição dos dados continua liberada para os demais perfis.
   assert.equal((await patch(target.id, directorCookie, { name: 'QA editado' })).status, 200);
 });
+
+test('HTTP: contas diferentes alteradas no mesmo instante são todas gravadas', async () => {
+  const [admin, otherAdmin, first, second] = await Promise.all([
+    account('administrador_ti'),
+    account('administrador_ti'),
+    account('gerente_loja'),
+    account('diretoria'),
+  ]);
+  const [adminCookie, otherCookie] = await Promise.all([admin, otherAdmin].map(session));
+  for (let round = 0; round < 10; round++) {
+    const active = round % 2 === 1;
+    const responses = await Promise.all([
+      patch(first.id, adminCookie, { active }),
+      patch(second.id, otherCookie, { active }),
+    ]);
+    assert.deepEqual(
+      responses.map((response) => response.status),
+      [200, 200],
+      `rodada ${round}`,
+    );
+  }
+  for (const { id } of [first, second]) {
+    assert.equal((await db.user.findUniqueOrThrow({ where: { id } })).active, true);
+    // A tentativa desfeita não deixa registro repetido.
+    for (const action of ['activate', 'deactivate'])
+      assert.equal(await db.audit.count({ where: { entityId: id, action } }), 5);
+  }
+});

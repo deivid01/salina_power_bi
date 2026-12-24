@@ -3,7 +3,7 @@ import { ZodError } from 'zod';
 import { randomUUID } from 'node:crypto';
 import { loginErrors } from '@/domain/credentials';
 import { allowedOrigins } from './config';
-import { ApiError } from './errors';
+import { ApiError, isWriteConflict } from './errors';
 export { ApiError } from './errors';
 export function fail(error: unknown, context = { module: 'api', operation: 'request' }) {
   if (error instanceof ApiError)
@@ -17,7 +17,7 @@ export function fail(error: unknown, context = { module: 'api', operation: 'requ
       { status: 400 },
     );
   const code = (error as { code?: string }).code;
-  if (code === 'P2002' || code === 'P2034')
+  if (code === 'P2002' || isWriteConflict(error))
     return NextResponse.json(
       {
         error: 'O registro já existe ou foi alterado em outra sessão. Recarregue os dados.',

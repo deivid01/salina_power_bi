@@ -27,3 +27,29 @@ test('indisponibilidade no login tem categoria, identificador e resposta sem det
     console.error = original;
   }
 });
+
+// Formatos obtidos do Prisma: o conflito aparece durante a transação ou só na confirmação.
+test('conflito entre transações vira aviso de conflito; outra falha do banco continua inesperada', async () => {
+  const driverError = (kind: string) =>
+    Object.assign(new Error(kind), { name: 'DriverAdapterError', cause: { kind } });
+  const lines: string[] = [];
+  const original = console.error;
+  console.error = (message) => lines.push(message);
+  try {
+    for (const error of [
+      Object.assign(new Error('conflito'), { code: 'P2034' }),
+      driverError('TransactionWriteConflict'),
+    ]) {
+      const response = fail(error);
+      assert.equal(response.status, 409);
+      assert.equal((await response.json()).code, 'CONFLICT');
+    }
+    assert.equal(lines.length, 0);
+    const response = fail(driverError('GenericJs'));
+    assert.equal(response.status, 503);
+    assert.equal((await response.json()).code, 'INTERNAL_ERROR');
+    assert.equal(JSON.parse(lines[0]).category, 'unexpected');
+  } finally {
+    console.error = original;
+  }
+});
