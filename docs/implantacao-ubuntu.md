@@ -134,6 +134,8 @@ A cópia da configuração anterior do nginx e do `.env` fica em `/var/backups/s
 
 ## HTTPS
 
+> **Outros sites no mesmo nginx:** enquanto a porta 443 está fechada, o navegador que tenta `https://` volta sozinho para `http://`. Depois que o painel abre a 443, essa volta deixa de acontecer: os outros nomes recebem `ERR_SSL_UNRECOGNIZED_NAME_ALERT`. Antes de ativar o HTTPS do painel, emita um certificado para cada site que já usa a porta 80 e inclua `listen 443 ssl` no site dele.
+
 Como o painel só existe na rede interna, o Let's Encrypt não consegue acessá-lo. A posse do endereço é comprovada por um registro TXT temporário em `_acme-challenge.bi.salina.com.br`, criado e removido pela API do cPanel.
 
 Instalar ou atualizar os arquivos:
