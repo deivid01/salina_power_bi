@@ -1,0 +1,35 @@
+[Unit]
+Description=Salina BI (monitor de recursos)
+After=network-online.target postgresql.service
+Wants=network-online.target
+# A volta para uma versão anterior ao monitor não deve deixar o serviço reiniciando em falha.
+ConditionPathExists=/opt/salina-bi/current/monitor.mjs
+
+[Service]
+User=salina-bi
+Group=salina-bi
+# Leitura dos registros dos serviços.
+SupplementaryGroups=systemd-journal
+WorkingDirectory=/opt/salina-bi/current
+EnvironmentFile=/etc/salina-bi.env
+Environment=PGAPPNAME=salina-bi-monitor MONITOR_PORT=3011
+# O monitor não acessa o ERP e não recebe a senha dele.
+UnsetEnvironment=ORACLE_MODE ORACLE_HOST ORACLE_PORT ORACLE_USER ORACLE_PASSWORD ORACLE_SERVICE_NAME LD_LIBRARY_PATH
+ExecStart=/usr/bin/node monitor.mjs
+Restart=always
+RestartSec=5
+MemoryMax=300M
+# Histórico e ocorrências, em /var/lib/salina-bi-monitor.
+StateDirectory=salina-bi-monitor
+StateDirectoryMode=0750
+UMask=0027
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+# O monitor escuta só em 127.0.0.1. Quem atende a rede é o nginx.
+IPAddressDeny=any
+IPAddressAllow=localhost
+
+[Install]
+WantedBy=multi-user.target

@@ -13,6 +13,7 @@ O servidor usa systemd, sem Docker. A alternativa com Docker/Compose, descrita n
 | `/etc/salina-bi.env`                | configuração e segredos, legível somente pelo root             |
 | `/var/backups/salina-bi`            | backups feitos antes de cada migration; ficam os cinco últimos |
 | `salina-bi-web`, `salina-bi-worker` | painel e leitura do ERP, com o usuário `salina-bi`             |
+| `salina-bi-monitor`                 | monitor de recursos, na porta 3011, só para a própria máquina  |
 | `salina-bi-deploy.timer`            | procura commit novo em `main` a cada minuto                    |
 | nginx, site `salina-bi`             | atende `http://bi.salina.com.br` e repassa à porta 3010        |
 
@@ -36,6 +37,33 @@ O script instalado em `/usr/local/sbin` e as unidades não se atualizam sozinhos
 - Alterar configuração: editar `/etc/salina-bi.env` e reiniciar `salina-bi-web` e `salina-bi-worker`
 
 O painel aceita conexões somente de redes internas (`IPAddressAllow`). Sem HTTPS, a senha trafega sem criptografia na rede.
+
+## Monitor de recursos
+
+`https://bi.salina.com.br/resourcemonitor` mostra a VM, os serviços, o PostgreSQL, as leituras do Solidus, 7 dias de histórico, as ocorrências e os erros registrados. O BI não tem link para ele. Só entra quem tem o perfil Administrador (TI), com o mesmo usuário e senha do BI; a verificação é feita no servidor a cada consulta.
+
+É um serviço à parte, que continua no ar quando o painel para. Se o PostgreSQL cair, quem já estava no monitor continua vendo os dados até a sessão vencer, mas ninguém novo consegue entrar. Se a VM ou o nginx pararem, o monitor para junto.
+
+- **Só leitura:** roda com o usuário `salina-bi`, sem as credenciais do ERP, e não reinicia nem altera serviço algum. O Solidus é avaliado pelas leituras que o worker já faz.
+- **Limites de alerta:** ficam em `limits`, em `src/monitor/rules.ts`. Uma ocorrência só é aberta ou encerrada depois de duas medições seguidas.
+- **Histórico:** em `/var/lib/salina-bi-monitor`, fora do PostgreSQL. Apagar a pasta só zera os gráficos e as ocorrências.
+- **Sem o navegador:** `sudo systemd-run --wait --pipe -q -p User=salina-bi -p SupplementaryGroups=systemd-journal -p EnvironmentFile=/etc/salina-bi.env -p WorkingDirectory=/opt/salina-bi/current node monitor.mjs --once` imprime o estado atual.
+
+Instalar ou atualizar, depois que a versão com o monitor estiver no ar:
+
+```bash
+cd /opt/salina-bi/repo
+sudo install -m 644 infra/ubuntu/salina-bi-{web,worker,monitor}.service /etc/systemd/system/
+sudo install -m 755 infra/ubuntu/salina-bi-deploy.sh /usr/local/sbin/salina-bi-deploy
+sudo systemctl daemon-reload
+sudo systemctl enable --now salina-bi-monitor
+sudo systemctl restart salina-bi-web salina-bi-worker
+sudo install -m 644 infra/ubuntu/nginx-salina-bi-https.conf /usr/local/lib/salina-bi/nginx-https.conf
+sudo install -m 644 infra/ubuntu/nginx-salina-bi-https.conf /etc/nginx/sites-available/salina-bi
+sudo nginx -t && sudo systemctl reload nginx
+```
+
+Retirar: `sudo systemctl disable --now salina-bi-monitor` e remova o bloco `location /resourcemonitor` do site do nginx.
 
 ## Endereço sem porta
 

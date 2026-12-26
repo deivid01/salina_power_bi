@@ -1,6 +1,15 @@
 import { z } from 'zod';
 import { date, periodInput, reportPeriodInput } from './validation';
 import { isMonthly, monthlyDatasets } from './finance';
+export const syncDefaults = {
+  enabled: true,
+  intervalMinutes: 2,
+  financeMinutes: 60,
+  accountingMinutes: 360,
+  inventoryMinutes: 360,
+};
+export const isWorkerReady = (heartbeat: { at?: string } | undefined) =>
+  !!heartbeat?.at && Math.abs(Date.now() - Date.parse(heartbeat.at)) < 30000;
 export const jobInput = z
   .object({
     start: date,

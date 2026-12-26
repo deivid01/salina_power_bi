@@ -8,6 +8,8 @@ User=salina-bi
 Group=salina-bi
 WorkingDirectory=/opt/salina-bi/current
 EnvironmentFile=/etc/salina-bi.env
+# Nome das conexões no PostgreSQL.
+Environment=PGAPPNAME=salina-bi-web
 ExecStart=/usr/bin/node server.js
 Restart=always
 RestartSec=5

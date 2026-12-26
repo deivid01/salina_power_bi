@@ -3,7 +3,13 @@ import { Pool } from 'pg';
 import { db } from './db';
 import { databaseUrl } from './config';
 import { ApiError } from './errors';
-import { jobInput, missingSyncBatches, localDay } from '@/domain/sync-jobs';
+import {
+  isWorkerReady,
+  jobInput,
+  localDay,
+  missingSyncBatches,
+  syncDefaults,
+} from '@/domain/sync-jobs';
 import { periodCoverage } from '@/domain/coverage';
 import { synchronize } from './sync';
 import { SOURCE_VERSION, COMMERCIAL_SOURCE_VERSION } from './oracle';
@@ -22,19 +28,10 @@ import {
 import { coverageStores, missingMonths, monthlyBatches } from '@/domain/monthly-sync';
 import { monthWindow } from '@/domain/sales-targets';
 
-export const syncDefaults = {
-  enabled: true,
-  intervalMinutes: 2,
-  financeMinutes: 60,
-  accountingMinutes: 360,
-  inventoryMinutes: 360,
-};
 export async function syncSettings() {
   const stored = await db.setting.findUnique({ where: { key: 'sync' } });
   return { ...syncDefaults, ...(stored?.value as Partial<typeof syncDefaults> | undefined) };
 }
-const isWorkerReady = (heartbeat: { at?: string } | undefined) =>
-  !!heartbeat?.at && Math.abs(Date.now() - Date.parse(heartbeat.at)) < 30000;
 export async function workerReady() {
   const heartbeat = await db.setting.findUnique({ where: { key: 'worker-heartbeat' } });
   return isWorkerReady(heartbeat?.value as { at?: string } | undefined);

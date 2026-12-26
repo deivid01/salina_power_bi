@@ -17,14 +17,28 @@ console.log(
   'Standalone preparado sem .env. Bibliotecas nativas são específicas da plataforma de build.',
 );
 
+// Processos à parte do Next: a leitura do ERP e o monitor de recursos.
 await build({
-  entryPoints: ['scripts/worker.ts'],
-  outfile: resolve(root, 'worker.mjs'),
+  entryPoints: { worker: 'scripts/worker.ts', monitor: 'scripts/monitor.ts' },
+  outdir: root,
+  outExtension: { '.js': '.mjs' },
   bundle: true,
   platform: 'node',
   format: 'esm',
-  // Somente o que o standalone já leva em node_modules; o restante é embutido no worker.
+  // Somente o que o standalone já leva em node_modules; o restante é embutido em cada arquivo.
   external: ['oracledb', 'argon2', 'pg', '@prisma/client', '@prisma/adapter-pg'],
   target: 'node24',
 });
-console.log('Worker independente preparado no standalone.');
+await build({
+  entryPoints: { app: 'src/monitor/app/main.tsx' },
+  outdir: resolve(root, 'monitor'),
+  bundle: true,
+  minify: true,
+  format: 'iife',
+  jsx: 'automatic',
+  define: { 'process.env.NODE_ENV': '"production"' },
+  target: 'es2022',
+});
+await cp('public/logo-salina.png', resolve(root, 'monitor/logo.png'));
+await cp('src/app/favicon.ico', resolve(root, 'monitor/favicon.ico'));
+console.log('Worker e monitor independentes preparados no standalone.');

@@ -31,7 +31,7 @@ export default defineConfig({
     { name: '1366x768', use: { viewport: { width: 1366, height: 768 } } },
     {
       name: '820x1180',
-      testMatch: /(run9|redesign|user-admin|charts|sales-refresh)\.spec\.ts/,
+      testMatch: /(run9|redesign|user-admin|charts|sales-refresh|monitor)\.spec\.ts/,
       use: { viewport: { width: 820, height: 1180 } },
     },
     {

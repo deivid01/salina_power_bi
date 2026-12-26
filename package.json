@@ -12,7 +12,7 @@
     "start": "node scripts/start.mjs",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test tests/financial/*.test.ts tests/security/*.test.ts",
+    "test": "tsx --test tests/financial/*.test.ts tests/security/*.test.ts tests/monitor/*.test.ts",
     "oracle:discover": "tsx scripts/discover-oracle.ts",
     "db:migrate": "node scripts/migrate.mjs",
     "admin:create": "tsx scripts/create-admin.ts",

@@ -37,6 +37,10 @@ activate() {
   ln -sfn "$RELEASES/$1" "$BASE/current.new"
   mv -T "$BASE/current.new" "$BASE/current"
   systemctl restart salina-bi-web
+  # O monitor acompanha a versão no ar, mas uma falha dele não desfaz a publicação.
+  if systemctl is-enabled --quiet salina-bi-monitor 2>/dev/null; then
+    systemctl restart salina-bi-monitor || log 'O monitor de recursos não reiniciou.'
+  fi
 }
 worker_enabled() { systemctl is-enabled --quiet salina-bi-worker; }
 

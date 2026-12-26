@@ -1,14 +1,12 @@
 'use client';
 import { useSyncExternalStore } from 'react';
 import { Moon, Sun } from 'lucide-react';
+import { themeKey, themeScript } from './theme-script';
 
-const key = 'salina-theme';
 const changed = 'salina-theme-change';
 
-// Aplica o tema antes da primeira pintura, sem piscar a tela clara.
-const early = `try{document.documentElement.dataset.theme=localStorage.getItem('${key}')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch{document.documentElement.dataset.theme='light'}`;
 export function ThemeScript() {
-  return <script dangerouslySetInnerHTML={{ __html: early }} />;
+  return <script dangerouslySetInnerHTML={{ __html: themeScript }} />;
 }
 
 function subscribe(notify: () => void) {
@@ -33,7 +31,7 @@ export function ThemeToggle() {
       onClick={() => {
         const next = dark ? 'light' : 'dark';
         document.documentElement.dataset.theme = next;
-        localStorage.setItem(key, next);
+        localStorage.setItem(themeKey, next);
         window.dispatchEvent(new Event(changed));
       }}
     >

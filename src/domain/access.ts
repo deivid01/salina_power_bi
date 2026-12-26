@@ -27,7 +27,7 @@ const permissions = new Set([
   'settings:write',
 ]);
 // Quem redefine a senha de outra pessoa consegue entrar no lugar dela.
-const adminPermissions = new Set(['users:reset_password', 'users:activate']);
+const adminPermissions = new Set(['users:reset_password', 'users:activate', 'monitor:read']);
 // A conta ativa é verificada em auth.actor. Fora da lista acima, o perfil é apenas metadado.
 export function can(actor: Actor, permission: string) {
   if (adminPermissions.has(permission))
