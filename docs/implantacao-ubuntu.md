@@ -92,7 +92,7 @@ Instalar ou atualizar, depois que a versão com o monitor estiver no ar:
 ```bash
 cd /opt/salina-bi/repo
 sudo install -m 644 infra/ubuntu/salina-bi-{web,worker,monitor}.service /etc/systemd/system/
-sudo install -m 755 infra/ubuntu/salina-bi-deploy.sh /usr/local/sbin/salina-bi-deploy
+sudo install -m 750 infra/ubuntu/salina-bi-deploy.sh /usr/local/sbin/salina-bi-deploy
 sudo systemctl daemon-reload
 sudo systemctl enable --now salina-bi-monitor
 sudo systemctl restart salina-bi-web salina-bi-worker
