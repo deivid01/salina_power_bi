@@ -4,6 +4,8 @@ Banco exclusivo: salina_bi. Clientes pg_dump/pg_restore compatíveis com a vers�
 
 A cópia da pasta `.local/postgres` não substitui o backup lógico verificado.
 
+No servidor Ubuntu, o backup é diário e automático: veja [Implantação no Ubuntu](implantacao-ubuntu.md#backup-diário). O restante desta página trata do backup manual.
+
 ## Backup
 
 Com DATABASE_URL configurada por ambiente, executar `npm run db:backup`. Se as ferramentas não estiverem no PATH, definir antes `$env:PG_BIN_DIR` com a pasta delas. O script cria arquivo custom em backups/salina-bi-<timestamp>.dump, usando PGHOST/PGPORT/PGUSER/PGPASSWORD/PGDATABASE exclusivamente no ambiente do processo. Não passa senha ou URL com senha em argumentos. Exclui ownership/ACL do dump para permitir revisão no destino isolado.

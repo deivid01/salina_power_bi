@@ -162,8 +162,10 @@ function serviceReader() {
       'show',
       '*.service',
       'salina-bi-deploy.service',
+      'salina-bi-backup.service',
       'certbot.service',
       'salina-bi-deploy.timer',
+      'salina-bi-backup.timer',
       'certbot.timer',
       '--timestamp=unix',
       '--property=' + properties.join(','),
@@ -182,7 +184,7 @@ function serviceReader() {
         unit,
         before === undefined ? null : { cpu: before, seconds: (at - previous!.at) / 1000, cores },
       );
-      return service && !unit.Id.startsWith('salina-bi-deploy') ? [service] : [];
+      return service && !/^salina-bi-(deploy|backup)\./.test(unit.Id) ? [service] : [];
     });
     previous = { at, cpu };
     const services = biServices.flatMap(([pattern, name]): Service[] => {
@@ -208,6 +210,7 @@ function serviceReader() {
       others: found.filter(({ id }) => !biServices.some(([pattern]) => matches(pattern, id))),
       tasks: [
         taskOf(units, 'salina-bi-deploy', 'Publicação automática'),
+        taskOf(units, 'salina-bi-backup', 'Backup do PostgreSQL'),
         taskOf(units, 'certbot', 'Renovação do certificado'),
       ].filter((task) => task !== null),
     };
@@ -425,7 +428,7 @@ async function readSolidus(client: Client): Promise<Solidus> {
   };
 }
 
-const loggedUnits = ['web', 'worker', 'monitor', 'deploy'].flatMap((name) => [
+const loggedUnits = ['web', 'worker', 'monitor', 'deploy', 'backup'].flatMap((name) => [
   '-u',
   `salina-bi-${name}`,
 ]);

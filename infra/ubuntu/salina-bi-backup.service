@@ -1,0 +1,21 @@
+[Unit]
+Description=Backup do PostgreSQL
+After=postgresql.service
+Wants=postgresql.service
+StartLimitIntervalSec=3h
+StartLimitBurst=3
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/salina-bi-backup
+TimeoutStartSec=1h
+# O PostgreSQL pode estar reiniciando por uma atualização do sistema.
+Restart=on-failure
+RestartSec=10min
+Nice=15
+CPUWeight=20
+IOSchedulingClass=idle
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/var/backups/salina-bi /run

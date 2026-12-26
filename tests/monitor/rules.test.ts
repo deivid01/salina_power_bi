@@ -150,13 +150,28 @@ test('publicação que falhou e tarefa desligada pedem atenção', () => {
   const failed = levels((r) => (r.release!.failed = { commit: 'abc1234', attempts: 3 }));
   assert.deepEqual(failed.problems, { 'salina-bi-deploy': 'warning' });
   assert.match(failed.detail('salina-bi-deploy')!, /abc1234.*3 vezes/);
-  assert.deepEqual(levels((r) => (r.tasks![1].scheduled = false)).problems, {
-    certbot: 'warning',
-  });
+  assert.deepEqual(
+    levels((r) => (r.tasks!.find(({ id }) => id === 'certbot')!.scheduled = false)).problems,
+    {
+      certbot: 'warning',
+    },
+  );
 });
 
 test('medição que falhou vira desconhecida e impede dizer que está tudo em ordem', () => {
   const blind = levels((r) => (r.machine = null));
   assert.deepEqual(blind.problems, { machine: 'unknown' });
   assert.equal(blind.overall, 'warning');
+});
+
+test('backup que falha ou deixa de ser agendado pede atenção', () => {
+  const backup = sampleReading.tasks!.find(({ id }) => id === 'salina-bi-backup')!;
+  for (const [changes, detail] of [
+    [{ succeeded: false }, 'A última execução terminou com erro.'],
+    [{ scheduled: false }, 'O agendamento está desligado.'],
+  ] as const) {
+    const reading = { ...sampleReading, tasks: [{ ...backup, ...changes }] };
+    const check = evaluate(reading, now).find(({ id }) => id === 'salina-bi-backup')!;
+    assert.deepEqual([check.level, check.detail], ['warning', detail]);
+  }
 });

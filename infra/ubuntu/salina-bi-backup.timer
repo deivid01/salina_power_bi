@@ -1,0 +1,12 @@
+[Unit]
+Description=Backup diário do PostgreSQL
+
+[Timer]
+# Longe do horário das atualizações do sistema e da parada noturna do Solidus.
+OnCalendar=*-*-* 01:00:00 America/Sao_Paulo
+# Se a VM estiver desligada na hora, o backup é feito ao ligar.
+Persistent=true
+AccuracySec=1min
+
+[Install]
+WantedBy=timers.target

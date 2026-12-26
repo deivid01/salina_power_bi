@@ -66,6 +66,7 @@ const sources: Record<string, string> = {
   worker: 'Leitura do Solidus',
   monitor: 'Monitor de recursos',
   deploy: 'Publicação automática',
+  backup: 'Backup do PostgreSQL',
 };
 export function ErrorsPanel({ snapshot: { errors } }: Props) {
   return (

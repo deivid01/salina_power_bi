@@ -57,6 +57,15 @@ export const sampleReading: Reading = {
       next: null,
     },
     {
+      id: 'salina-bi-backup',
+      name: 'Backup do PostgreSQL',
+      scheduled: true,
+      running: false,
+      succeeded: true,
+      last: '2026-12-26T04:00:16.000Z',
+      next: '2026-12-27T04:00:00.000Z',
+    },
+    {
       id: 'certbot',
       name: 'Renovação do certificado',
       scheduled: true,

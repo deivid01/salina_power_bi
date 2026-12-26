@@ -12,6 +12,7 @@ O servidor usa systemd, sem Docker. A alternativa com Docker/Compose, descrita n
 | `/opt/salina-bi/oracle`             | Instant Client 19c x64 (Linux)                                 |
 | `/etc/salina-bi.env`                | configuração e segredos, legível somente pelo root             |
 | `/var/backups/salina-bi`            | backups feitos antes de cada migration; ficam os cinco últimos |
+| `/var/backups/salina-bi/diario`     | backup diário de todos os bancos do PostgreSQL do servidor     |
 | `salina-bi-web`, `salina-bi-worker` | painel e leitura do ERP, com o usuário `salina-bi`             |
 | `salina-bi-monitor`                 | monitor de recursos, na porta 3011, só para a própria máquina  |
 | `salina-bi-deploy.timer`            | procura commit novo em `main` a cada minuto                    |
@@ -37,6 +38,43 @@ O script instalado em `/usr/local/sbin` e as unidades não se atualizam sozinhos
 - Alterar configuração: editar `/etc/salina-bi.env` e reiniciar `salina-bi-web` e `salina-bi-worker`
 
 O painel aceita conexões somente de redes internas (`IPAddressAllow`). Sem HTTPS, a senha trafega sem criptografia na rede.
+
+## Backup diário
+
+`salina-bi-backup.timer` roda todo dia à 1h, horário de São Paulo. Cada execução cria uma pasta `AAAA-MM-DD_HHMM` com um arquivo por banco, os usuários do PostgreSQL e as somas SHA-256. O arquivo é lido por inteiro antes de ser aceito; se algo falhar, o backup anterior continua guardado e há mais duas tentativas, a cada 10 minutos. Ficam os 14 mais recentes e o primeiro de cada mês, por seis meses.
+
+Os arquivos ficam no disco da própria VM. **Eles não protegem contra a perda da VM ou do disco**: para isso, copie a pasta para outro equipamento. Eles contêm dados do negócio e hashes de senha; só o root consegue ler.
+
+```bash
+sudo install -m 750 infra/ubuntu/salina-bi-backup.sh /usr/local/sbin/salina-bi-backup
+sudo install -m 644 infra/ubuntu/salina-bi-backup.{service,timer} /etc/systemd/system/
+sudo systemctl daemon-reload && sudo systemctl enable --now salina-bi-backup.timer
+```
+
+- Fazer agora: `sudo systemctl start salina-bi-backup`
+- Conferir: `journalctl -u salina-bi-backup -n 20` e `systemctl list-timers salina-bi-backup.timer`
+- Testar a restauração, sem tocar no banco em uso:
+
+```bash
+sudo -u postgres createdb restauracao_teste
+sudo cat /var/backups/salina-bi/diario/<data>/salina_bi.dump | sudo -u postgres pg_restore --exit-on-error -d restauracao_teste
+sudo -u postgres dropdb restauracao_teste
+```
+
+## Aumentar o disco
+
+Depois de aumentar o disco no VMware, com um backup recente guardado fora da VM:
+
+```bash
+echo 1 | sudo tee /sys/class/block/sda/device/rescan
+sudo growpart --dry-run /dev/sda 3
+sudo growpart /dev/sda 3
+sudo pvresize /dev/sda3
+sudo lvextend -l +100%FREE /dev/ubuntu-vg/ubuntu-lv
+sudo resize2fs /dev/ubuntu-vg/ubuntu-lv
+```
+
+O serviço continua no ar. O início da partição não pode mudar: confira na saída do `--dry-run`.
 
 ## Monitor de recursos
 
