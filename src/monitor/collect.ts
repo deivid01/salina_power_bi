@@ -40,7 +40,7 @@ import type {
 
 const run = promisify(execFile);
 // O ambiente do serviço tem segredos; os comandos recebem só o necessário para rodar.
-const env = { NODE_ENV: process.env.NODE_ENV, PATH: '/usr/bin:/bin', LANG: 'C.UTF-8' };
+const env = { NODE_ENV: process.env.NODE_ENV, PATH: '/usr/bin:/bin', LANG: 'C.UTF-8', TZ: 'UTC' };
 const command = (file: string, args: string[]) =>
   run(file, args, { timeout: 15000, maxBuffer: 32 * 1024 * 1024, env }).then(
     ({ stdout }) => stdout,
@@ -151,6 +151,7 @@ const properties = [
   'ActiveEnterTimestamp',
   'ExecMainExitTimestamp',
   'NextElapseUSecRealtime',
+  'LastTriggerUSec',
   'FragmentPath',
 ];
 

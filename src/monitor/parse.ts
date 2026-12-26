@@ -84,6 +84,11 @@ const instant = (value: string | undefined) => {
   const seconds = Number(/^@(\d+)$/.exec(value ?? '')?.[1] ?? 0);
   return seconds ? new Date(seconds * 1000).toISOString() : null;
 };
+// Nos agendadores, o systemd ignora --timestamp=unix e escreve "Sun 2026-12-27 04:00:00 UTC".
+const written = (value: string | undefined) => {
+  const match = /^\w{3} (\S+) (\S+) UTC$/.exec(value ?? '');
+  return match && new Date(`${match[1]}T${match[2]}Z`).toISOString();
+};
 // Sem contabilidade, o systemd devolve "[not set]" ou o maior inteiro de 64 bits.
 const counter = (value: string | undefined) =>
   /^\d+$/.test(value ?? '') && Number(value) < 2 ** 63 ? Number(value) : null;
@@ -133,8 +138,9 @@ export function taskOf(units: Unit[], id: string, name: string): Task | null {
     scheduled: timer.ActiveState === 'active',
     running: ['activating', 'active'].includes(service.ActiveState),
     succeeded: service.Result === 'success',
-    last: instant(service.ExecMainExitTimestamp),
-    next: instant(timer.NextElapseUSecRealtime),
+    // O serviço perde a data quando a VM reinicia; o agendador a guarda em disco.
+    last: instant(service.ExecMainExitTimestamp) ?? written(timer.LastTriggerUSec),
+    next: written(timer.NextElapseUSecRealtime),
   };
 }
 

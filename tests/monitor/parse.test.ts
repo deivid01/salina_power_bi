@@ -133,7 +133,7 @@ test('falha aparece sempre, e reinício em andamento não conta como no ar', () 
 
 test('tarefa agendada junta o agendamento e o resultado da última execução', () => {
   const units = parseUnits(
-    'Id=tarefa.service\nActiveState=inactive\nResult=success\nExecMainExitTimestamp=@1798288857\n\nId=tarefa.timer\nActiveState=active\nNextElapseUSecRealtime=@1798308079\nLastTriggerUSec=@1798288850\n',
+    'Id=tarefa.service\nActiveState=inactive\nResult=success\nExecMainExitTimestamp=@1798288857\n\nId=tarefa.timer\nActiveState=active\nNextElapseUSecRealtime=Sat 2026-12-26 18:01:19 UTC\nLastTriggerUSec=Sat 2026-12-26 12:40:50 UTC\n',
   );
   assert.deepEqual(taskOf(units, 'tarefa', 'Tarefa'), {
     id: 'tarefa',
@@ -200,4 +200,12 @@ test('erros registrados são agrupados por origem e código, sem o texto da mens
     ],
   );
   assert.equal(JSON.stringify(errors).includes('secreto'), false);
+});
+
+test('depois de um reinício da VM, a última execução vem do agendador', () => {
+  const units = parseUnits(
+    'Id=tarefa.service\nActiveState=inactive\nResult=success\nExecMainExitTimestamp=\n\nId=tarefa.timer\nActiveState=active\nNextElapseUSecRealtime=\nLastTriggerUSec=Sat 2026-12-26 04:00:00 UTC\n',
+  );
+  const { last, next } = taskOf(units, 'tarefa', 'Tarefa')!;
+  assert.deepEqual([last, next], ['2026-12-26T04:00:00.000Z', null]);
 });
